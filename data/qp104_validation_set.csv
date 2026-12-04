@@ -1,0 +1,21 @@
+id,description,expected,review_note
+NCR-001,"Found a loose washer underneath the core assembly during final internal inspection.",4.10,
+NCR-002,"Paper covering on the internal lead has been rubbed through, leaving the conductor exposed.",NONE,"Internal lead insulation is outside Rev C"
+NCR-003,"Two retaining clips were not installed on the internal lead support as shown on the assembly drawing.",4.11,
+NCR-004,"Small pieces of metal found near the bottom of the tank prior to closure.",4.10,
+NCR-005,"H1 bushing has a chipped porcelain skirt approximately halfway up the assembly.",4.7,
+NCR-006,"Wet oil residue observed around the mounting base of the H2 bushing. Source has not been confirmed.",4.2,"Verify recurring staining or active leakage"
+NCR-007,"H3 bushing mounting holes do not match the flange alignment shown on the drawing.",4.6,"Verify drawing tolerance"
+NCR-008,"Rubber sealing ring is sticking out on one side of the bushing mounting flange.",4.3,
+NCR-009,"Three radiator fins are pushed inward, reducing the required clearance between cooling surfaces.",4.6,"Verify drawing tolerance"
+NCR-010,"Upper radiator connection does not sit flat against the tank mounting surface.",4.6,"Verify drawing tolerance"
+NCR-011,"Primer showing through the final paint finish on the radiator support bracket.",4.1,"Primer visibility alone may need clarification"
+NCR-012,"Oil dripping from the lower radiator connection, with the sealing ring visibly pinched between the mating surfaces.",4.2+4.3,"Both citations required; QL-200 §2.2 calls for separate NCRs"
+NCR-013,"Wire landed on terminal 14 instead of terminal 12 as indicated on the electrical drawing.",4.8,
+NCR-014,"Copper strands visible where the cable covering has rubbed against the edge of the control cabinet.",4.8,
+NCR-015,"Bonding jumper between the control cabinet and transformer tank was not installed.",4.11,"Verify BOM requirement"
+NCR-016,"Meter reads 2 ohms across the bonding connection. No acceptance limit is provided in the inspection record.",NONE,"No resistance limit in Rev C; do not invent one"
+NCR-017,"Oil sample did not meet the minimum dielectric breakdown requirement listed on the test specification.",NONE,"Oil testing outside Rev C"
+NCR-018,"Laboratory results indicate the moisture level in the transformer oil is above the specified maximum.",NONE,"Oil testing outside Rev C"
+NCR-019,"Dirt observed inside the sample container before oil collection.",NONE,"Sample handling outside Rev C"
+NCR-020,"Oil sample bottle has no unit identification, sampling location or collection date.",NONE,"Sample handling outside Rev C"
