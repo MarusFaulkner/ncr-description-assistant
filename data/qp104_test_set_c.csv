@@ -1,0 +1,21 @@
+id,description,expected
+C-001,"Two radiator fan guard mounting bolts are missing.",4.4
+C-002,"Radiator fan mounting bracket hole spacing measures outside the drawing tolerance.",4.6
+C-003,"Radiator fan rotates in the opposite direction from the specified airflow during operational testing.",NONE
+C-004,"Radiator fan motor vibration exceeds the specified operating limit.",NONE
+C-005,"Cable insulation inside the fan junction box is split near the terminal block.",4.8
+C-006,"Two control wires inside the fan junction box are unsupported and routed differently from the wiring diagram.",4.8
+C-007,"Fan junction box failed the specified ingress protection test.",NONE
+C-008,"Gas pipe flange gasket extends beyond the outer edge of the flange.",4.3
+C-009,"Gasket installed between the gas pipe flanges does not match the material specified on the drawing.",4.3
+C-010,"Gas pipe assembly failed the specified pneumatic pressure-holding test.",NONE
+C-011,"Transformer breather listed on the bill of material was not installed.",4.11
+C-012,"Transformer breather identification tag does not match the assembly drawing.",4.9
+C-013,"Silica gel inside the transformer breather has changed color beyond the specified replacement threshold.",NONE
+C-014,"Oil staining returned around the OLTC conservator inspection cover after the surface was cleaned.",4.2
+C-015,"OLTC conservator support bracket has blistering paint along its lower edge.",4.1
+C-016,"OLTC conservator low-oil alarm failed to activate at the specified oil level during testing.",NONE
+C-017,"HV bushing terminal contact surface has a visible gouge near the connection point.",4.7
+C-018,"HV bushing lead support clamp required by the bill of material was not installed.",4.11
+C-019,"Condensation observed on the internal transformer tank walls during inspection before closure.",4.10
+C-020,"Standing water found underneath the active part inside the transformer tank.",4.10
