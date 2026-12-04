@@ -63,7 +63,7 @@ def main_gate(path: Path = DEFAULT) -> None:
     print(f"\n{'ID':8} {'Expected':9} {'Gate released':22} Result")
     for r in rows:
         # Component filled so only the citation decision is measured.
-        g = gate_evaluate(r["description"], component="(provided)")
+        g = gate_evaluate(r["description"], component=r.get("component") or "(provided)")
         sec = g.citation.clause.section if g.citation else None
         shown = f"§{sec} via {g.defect_code}" if sec else "Unknown — review"
         if r["expected"] == "NONE":

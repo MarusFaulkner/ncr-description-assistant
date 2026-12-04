@@ -1,0 +1,21 @@
+id,component,description,expected
+D-001,HV bushing,"Brown discoloration observed across two porcelain skirts.",NONE
+D-002,Radiator fan,"Fan motor housing reaches a temperature above the specified operating limit.",NONE
+D-003,BCT assembly,"Secondary winding resistance exceeds the electrical test specification.",NONE
+D-004,OLTC conservator,"Pressure gauge indication falls below the specified operating range during functional testing.",NONE
+D-005,Transformer breather,"Airflow through the breather falls below the specified functional requirement.",NONE
+D-006,HV internal lead,"Abrasion on the paper insulation exposes approximately 15 mm of the conductor.",NONE
+D-007,Bushing flange,"Two flange mounting bolts are loose.",4.4
+D-008,Fan junction box,"Paint flaking from the exterior of the metal enclosure.",4.1
+D-009,Gas pipe,"Oil weeping from the gasketed connection at the upper pipe flange.",4.2
+D-010,BCT assembly,"Metal fragments found inside the oil-wetted boss cavity.",4.10
+D-011,Main tank,"Three paint runs visible below the upper lifting bracket.",4.1
+D-012,Radiator valve,"Oil film returns around the valve stem after cleaning.",4.2
+D-013,OLTC conservator,"Gasket at the inspection cover has a visible cut along its sealing edge.",4.3
+D-014,Bushing boss,"One mounting bolt has stripped threads.",4.4
+D-015,Main tank,"Crack approximately 18 mm long visible along the lifting bracket weld.",4.5
+D-016,Radiator assembly,"Distance between the upper and lower mounting flanges exceeds the drawing tolerance.",4.6
+D-017,HV bushing,"Dirt deposits observed across three porcelain creepage skirts.",4.7
+D-018,Fan junction box,"Two control wire terminations are loose at terminal block TB2.",4.8
+D-019,Transformer nameplate,"Rated voltage stamped on the nameplate differs from the order requirements.",4.9
+D-020,OLTC conservator,"Oil level indicator required by the bill of material is missing.",4.11
