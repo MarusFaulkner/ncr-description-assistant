@@ -1,0 +1,53 @@
+=== Search only ===
+ID       Expected  Got (top 3)                        Result
+C-001    4.4       §4.4, §4.11                        top-1
+C-002    4.6       §4.6                               top-1
+C-003    NONE      no source                          correct abstention
+C-004    NONE      §4.5                               FALSE CITATION
+C-005    4.8       §4.7, §4.8                         top-3
+C-006    4.8       §4.8, §4.7                         top-1
+C-007    NONE      no source                          correct abstention
+C-008    4.3       §4.3                               top-1
+C-009    4.3       §4.3, §5.2                         top-1
+C-010    NONE      no source                          correct abstention
+C-011    4.11      §4.11, §5.2                        top-1
+C-012    4.9       §4.9                               top-1
+C-013    NONE      §4.3                               FALSE CITATION
+C-014    4.2       §4.2, §4.1, §4.7                   top-1
+C-015    4.1       §4.1                               top-1
+C-016    NONE      §4.2, §4.10                        FALSE CITATION
+C-017    4.7       §4.7, §4.5, §4.1                   top-1
+C-018    4.11      §4.11, §5.2                        top-1
+C-019    4.10      §5.1, §4.10, §5.2                  top-3
+C-020    4.10      §4.11, §4.2                        MISS
+
+Source cases (14):    top-1 11/14 (79%)   top-3 13/14 (93%)
+No-source cases (6): correct abstention 3/6  false citations 3
+
+=== With release gate ===
+
+ID       Expected  Gate released          Result
+C-001    4.4       §4.4 via FT            correct release
+C-002    4.6       §4.6 via DM            correct release
+C-003    NONE      Unknown — review       correct hold
+C-004    NONE      Unknown — review       correct hold
+C-005    4.8       §4.7 via EL            WRONG CITATION RELEASED
+C-006    4.8       §4.8 via EL            correct release
+C-007    NONE      Unknown — review       correct hold
+C-008    4.3       Unknown — review       held (missed citation)
+C-009    4.3       Unknown — review       held (missed citation)
+C-010    NONE      Unknown — review       correct hold
+C-011    4.11      §4.11 via MP           correct release
+C-012    4.9       §4.9 via LD            correct release
+C-013    NONE      Unknown — review       correct hold
+C-014    4.2       §4.2 via LK            correct release
+C-015    4.1       §4.1 via SC            correct release
+C-016    NONE      Unknown — review       correct hold
+C-017    4.7       §4.7 via EL            correct release
+C-018    4.11      §4.11 via MP           correct release
+C-019    4.10      Unknown — review       held (missed citation)
+C-020    4.10      Unknown — review       held (missed citation)
+
+Source cases (14): correct release 9, held 4, wrong release 1
+No-source cases (6): correct hold 6/6, wrong release 0
+Wrong citations released overall: 1/20
