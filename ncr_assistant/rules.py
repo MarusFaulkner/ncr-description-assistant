@@ -63,7 +63,10 @@ LOCATION_PATTERNS = (
 MEASUREMENT_PATTERN = re.compile(
     r"(\d+(\.\d+)?\s?(mm|cm|m|in|inch|inches|\"|ft|psi|kpa|bar|kv|v|a|ma|"
     r"ohms?|mohm|°c|°f|deg|ft-?lbs?|in-?lbs?|nm|%|mils?|kg|lbs?)\b)"
-    r"|(\bqty\.?\s*\d+)|(\bx\s?\d+\b)|(\b\d+\s+(of|pcs|pieces|places|plcs)\b)",
+    r"|(\bqty\.?\s*\d+)|(\bx\s?\d+\b)|(\b\d+\s+(of|pcs|pieces|places|plcs)\b)"
+    # A rate is a quantity too (QP-101 §4.4): "1 drop per 10 min", "3 drips/min".
+    r"|(\b\d+(\.\d+)?\s+\w+\s*(per|/)\s*\d*\s*"
+    r"(s|sec|secs|seconds?|min|mins|minutes?|h|hr|hrs|hours?|days?)\b)",
     re.IGNORECASE,
 )
 
@@ -150,7 +153,7 @@ def check_description(text: str) -> DescriptionReport:
     else:
         feedback.append(
             "Add how much: a measured value with units, or a count "
-            "(e.g., 2.5 mm, qty 3, 4 of 12 bolts)."
+            "(e.g., 2.5 mm, qty 3, 4 of 12 bolts, 1 drop per 10 min)."
         )
 
     if MIN_WORDS <= len(words) <= MAX_WORDS:

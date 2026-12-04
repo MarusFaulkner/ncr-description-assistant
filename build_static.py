@@ -149,6 +149,7 @@ td:last-child { text-align: right; font-weight: 600; }
 .bar { height: 8px; background: var(--bar); border-radius: 4px; overflow: hidden; margin-top: 3px; }
 .bar span { display: block; height: 100%; background: var(--accent); }
 .placeholder { color: var(--muted); }
+.note { color: var(--muted); font-size: .82rem; margin: 2px 0 0; }
 details.doc { margin-bottom: 10px; }
 details.doc summary { cursor: pointer; font-weight: 600; }
 .banner { color: var(--warn); font-size: .85rem; margin: 8px 0; }
@@ -258,18 +259,21 @@ function render() {
     ? cats.map(([c, p]) => `<div class="cat"><div class="cat-row"><span>${escHtml(c)}${CFG.category_codes[c] ? ` (${CFG.category_codes[c][0]})` : ""}</span><span>${Math.round(p * 100)}%</span></div>
         <div class="bar"><span style="width:${p * 100}%"></span></div></div>`).join("")
     : '<p class="placeholder">No defect-code keywords matched.</p>';
+  const catNote = cats.length
+    ? '<p class="note">Percent = share of matched keywords that point to each code. It is not a confidence or accuracy score; measured category accuracy on held-out data is 50% (see README).</p>'
+    : "";
 
   out.innerHTML = `
     <p class="status ${ready ? "ready" : "review"}">${ready ? "✓ Ready to submit" : "⚠ Needs inspector review"}</p>
     ${g.reasons.length ? `<ul class="reasons">${g.reasons.map((x) => `<li>${escHtml(x)}</li>`).join("")}</ul>` : ""}
     <h2>Requirement reference</h2>${refHtml}
-    <h2>Defect code</h2>${catHtml}
+    <h2>Defect code (keyword match share)</h2>${catHtml}${catNote}
     <h2>Description check</h2>
     <p class="grade ${r.grade.split(" ")[0]}">${r.grade}: ${r.score}/100</p>
     <table>
       <tr><td>Observable condition</td><td>${mark(r.has_condition)}</td></tr>
       <tr><td>Location</td><td>${mark(r.has_location)}</td></tr>
-      <tr><td>Measured value with units</td><td>${mark(r.has_measurement)}</td></tr>
+      <tr><td>Quantity or measurement</td><td>${mark(r.has_measurement)}</td></tr>
       <tr><td>Cause speculation</td><td>${cause}</td></tr>
     </table>`;
   for (const a of out.querySelectorAll("a[data-open]"))

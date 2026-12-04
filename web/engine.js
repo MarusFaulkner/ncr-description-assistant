@@ -44,7 +44,7 @@ function makeEngine(CFG) {
     else feedback.push("Say where: the feature, side, phase, or position number.");
 
     if (hasMeasurement) score += 25;
-    else feedback.push("Add how much: a measured value with units, or a count (e.g., 2.5 mm, qty 3, 4 of 12 bolts).");
+    else feedback.push("Add how much: a measured value with units, or a count (e.g., 2.5 mm, qty 3, 4 of 12 bolts, 1 drop per 10 min).");
 
     if (words.length >= CFG.min_words && words.length <= CFG.max_words) score += 20;
     else if (words.length < CFG.min_words)

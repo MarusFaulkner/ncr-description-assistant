@@ -95,3 +95,16 @@ def test_dataset_labels_are_valid(name):
         assert row["category"] in CATEGORIES, row
         assert row["quality"] in {"good", "poor"}, row
         assert row["description"].strip(), row
+
+
+def test_leak_rate_counts_as_measurement():
+    # Regression: "1 drop per 10 min" scored 75/100 with measurement = No,
+    # although QP-101 Rev B §4.4 accepts a rate as quantity/extent.
+    for text in ("Oil weep at HV bushing #2 flange gasket, approx 1 drop per 10 min",
+                 "Valve seep at drain, 3 drips/min",
+                 "Weep at flange, 2 drops per minute"):
+        r = check_description(text)
+        assert r.has_measurement, text
+    assert check_description(
+        "Oil weep at HV bushing #2 flange gasket, approx 1 drop per 10 min").score == 100
+    assert not check_description("Oil weep at HV bushing #2 flange gasket").has_measurement

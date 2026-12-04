@@ -28,11 +28,9 @@ from .retrieval import Citation, Clause, code_of, code_targets, find_citations, 
 from .rules import DescriptionReport, check_description
 
 # QP-101 §4.4 accepts a measured value, a count, or a rate. The rules module
-# already detects values with units; these add the other forms it allows.
+# detects values with units, counts, and rates (MEASUREMENT_PATTERN); these add
+# the forms it does not.
 EXTENT_PATTERNS = (
-    # a rate: "1 drop per 10 min"
-    re.compile(r"\b\d+(\.\d+)?\s+\w+\s+per\s+\d*\s*"
-               r"(s|sec|secs|seconds?|min|mins|minutes?|h|hr|hrs|hours?|days?)\b"),
     # a count of things: "3 digits", "4 places"
     re.compile(r"\b\d+\s+(?!mm\b|cm\b|in\b|ft\b|deg\b)[a-z]+s\b"),
     # one specific identified item is a count of one: "stud #5", "item 14"
