@@ -82,7 +82,8 @@ failed checks routed to a person.
   QL-200 defect-code synonyms route to the criterion they point to.
 - **Release gate** (`ncr_assistant/gate.py`): an NCR is **Ready to submit**
   only if the description is observation-only and complete (QP-101 §4–5), the
-  component is named, and the cited clause agrees with the defect code. Test
+  component is named, and a criterion is eligible for this component, condition
+  and material (see "redesign" below). Test
   or meter results are held as outside QP-104's visual scope. Anything else
   gets **"Unknown — needs review"** (QP-101 §7.2) with the reasons listed.
 
@@ -112,7 +113,42 @@ What the runs taught:
   hold costs an inspector a minute; a wrong citation can send the wrong
   disposition.
 
-Limits: 60 test cases is small; the expected answers come from one reviewer,
+### Defects found in user testing, and the redesign
+
+Inspector testing of the live page found two defects:
+
+| ID | Defect | Fix |
+|---|---|---|
+| SW-NCR-002 | "approx 1 drop per 10 min" scored 75/100, measurement = No, though QP-101 §4.4 accepts a rate | Rates recognized; regression test |
+| SW-NCR-003 | "Scratches on porcelain" (HV bushing) cited §4.1 Coating and paint | Component-aware citations (below); regression test |
+
+The first fix for SW-NCR-003 was a narrow exception. On Test Set D (built to
+probe component-vs-defect conflicts) it cut wrong releases only from 5/20 to
+4/20: the problem was context, not one missing keyword, and adding an exception
+per defect would not be maintainable.
+
+**Component-aware citations.** Each QP-104 criterion now has a profile in
+`data/controlled_docs/criteria_profiles.json`: what it governs (subject), the
+conditions it lists, and materials it does not apply to, each restated from the
+clause. A criterion can be cited only if its subject is in the component or
+description, its condition is in the description, and no excluded material is
+present. Retrieval only ranks eligible criteria; a specific clause beats a
+general one; no fit or a tie goes to inspector review, showing the component's
+own clause as related guidance, never as a confirmed violation. New behavior is
+added by editing a profile, not code.
+
+| Set D | Wrong citations released |
+|---|---|
+| Before any SW-NCR-003 fix (clean) | 5/20 |
+| Narrow exception (exposed) | 4/20 |
+| Component-aware profiles (exposed, see below) | 0/20 |
+
+**These post-fix numbers are development results, not validation.** Set D and
+all earlier sets were read while the profiles were written, and some profile
+terms came directly from those cases. Test Set E is written only after this
+implementation is frozen, and is the final planned validation round.
+
+Limits: test cases are few; the expected answers come from one reviewer,
 not an independent panel; keyword matching misses wording the documents don't
 use ("fins pushed inward"). Matching by meaning is the next step to measure.
 
@@ -121,7 +157,7 @@ use ("fins pushed inward"). Matching by meaning is the next step to measure.
 ```bash
 pip install -r requirements.txt
 python app.py                                         # UI at http://localhost:7860
-python -m pytest -q                                   # 36 tests, incl. Python/JS parity (needs Node)
+python -m pytest -q                                   # 43 tests, incl. Python/JS parity (needs Node)
 python evaluate_citations.py data/qp104_test_set_c.csv  # citation + gate results
 python evaluate.py                                    # tuning set
 python evaluate.py --data data/holdout_ncr_descriptions.csv   # honest number

@@ -7,21 +7,25 @@ top, following QP-101 Rev B (fictional):
 
 1. The description must be observation-only and complete (QP-101 §4, §5).
 2. The component must be named (QP-101 §4.1).
-3. A citation is released only when two signals agree: the defect category
-   from the keyword classifier, and the clause found by retrieval. Both are
-   word-based, so they are NOT independent (Test Set B: they agreed on the
-   same wrong word in 7 of 20 cases). The category's QL-200 code must point to the cited QP-104
-   section. If they disagree, or either is missing, the requirement
-   reference becomes "Unknown — needs review" (QP-101 §7.2) rather than
-   a guess.
+3. Citations are component-aware. Each QP-104 criterion has a profile
+   (data/controlled_docs/criteria_profiles.json): what it governs, the
+   conditions it lists, and materials it does not apply to. A criterion is
+   eligible only when all three fit this NCR; retrieval scores only rank
+   eligible criteria. No eligible criterion, or a tie, gives "Unknown —
+   needs review" (QP-101 §7.2), with related guidance where the component
+   has its own clause. This replaced an earlier rule that required the
+   keyword classifier and retrieval to agree; both are word-based, so they
+   agreed on the same wrong word (Test Set B) and on SW-NCR-003.
 
 Any failed check routes the NCR to inspector review with the reasons listed.
 """
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from .classifier import keyword_classify
 from .retrieval import Citation, Clause, code_of, code_targets, find_citations, load_clauses
@@ -60,27 +64,106 @@ def outside_visual_scope(text: str) -> list[str]:
     return [m.group(0) for p in TEST_RESULT_PATTERNS for m in p.finditer(lower)]
 
 
-# SW-NCR-003: "scratches on porcelain" on an HV bushing cited QP-104 §4.1
-# Coating and paint. §4.1 applies to coated surfaces; QP-104 §4.7 is the
-# criterion for porcelain or composite bushing surfaces, and it does not list
-# scratches. A coating citation on a non-coated material is withheld, and the
-# component's own criterion is shown as related guidance, not as a violation.
-COATING_SECTION = "4.1"
-NON_COATED = (
-    # (pattern on component + description, related criterion, material named)
-    (re.compile(r"\bporcelain\b|\bcomposite\b"), "4.7", "porcelain or composite"),
-)
+# Component-aware citation eligibility (replaces the SW-NCR-003 patch).
+# Each QP-104 criterion has a profile in data/controlled_docs/criteria_profiles.json:
+# what it governs (subject), the conditions it lists, and materials it does not
+# apply to. A criterion is eligible only if its subject appears in the component
+# or description, one of its conditions appears in the description, and no
+# excluded material appears. Retrieval scores only rank eligible criteria.
+PROFILES_PATH = Path(__file__).resolve().parent.parent / "data" / "controlled_docs" / "criteria_profiles.json"
+UNIVERSAL = ".*"
 
 
-def material_conflict(section: str, component: str, description: str) -> tuple[str, str] | None:
-    """Return (related section, material) if a coating clause is cited on a non-coated material."""
-    if section != COATING_SECTION:
-        return None
-    text = f"{component} {description}".lower()
-    for pattern, related, material in NON_COATED:
-        if pattern.search(text):
-            return related, material
-    return None
+@dataclass(frozen=True)
+class Profile:
+    section: str
+    subject: tuple[str, ...]
+    conditions: tuple[str, ...]
+    exclude: tuple[str, ...]
+
+    @property
+    def universal(self) -> bool:
+        return UNIVERSAL in self.subject
+
+
+def _alt(terms: tuple[str, ...]) -> re.Pattern | None:
+    return re.compile(r"\b(?:" + "|".join(terms) + ")") if terms else None
+
+
+def load_profiles(path: Path = PROFILES_PATH) -> list[Profile]:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return [Profile(p["section"], tuple(p["subject"]), tuple(p["conditions"]),
+                    tuple(p["exclude"])) for p in data["profiles"]]
+
+
+PROFILES = load_profiles()
+_PATTERNS = {p.section: (None if p.universal else _alt(p.subject), _alt(p.conditions),
+                         _alt(p.exclude)) for p in PROFILES}
+
+
+def subject_matches(p: Profile, text: str) -> bool:
+    subj = _PATTERNS[p.section][0]
+    return p.universal or bool(subj and subj.search(text))
+
+
+def eligible_profiles(component: str, description: str) -> list[Profile]:
+    """Criteria whose subject, condition, and material all fit this NCR.
+
+    A clause about a specific subject (bolts, gaskets, bushings) is preferred
+    over a general clause (dimensions, completeness, handling) when both fit,
+    the usual rule that the specific requirement governs.
+    """
+    desc = description.lower()
+    both = f"{component} {description}".lower()
+    out = []
+    for p in PROFILES:
+        _, cond, excl = _PATTERNS[p.section]
+        if not subject_matches(p, both):
+            continue
+        if not (cond and cond.search(desc)):
+            continue
+        if excl and excl.search(both):
+            continue
+        out.append(p)
+    specific = [p for p in out if not p.universal]
+    return specific or out
+
+
+def _subject_hits(p: Profile, text: str) -> int:
+    return sum(1 for t in p.subject if re.search(r"\b(?:" + t + ")", text))
+
+
+def excluded_by_material(component: str, description: str) -> list[tuple[str, str]]:
+    """Criteria that fit the condition but not the material: [(section, material)]."""
+    desc = description.lower()
+    both = f"{component} {description}".lower()
+    out = []
+    for p in PROFILES:
+        _, cond, excl = _PATTERNS[p.section]
+        if cond and cond.search(desc) and excl:
+            m = excl.search(both)
+            if m:
+                out.append((p.section, m.group(0)))
+    return out
+
+
+def related_profile(component: str, description: str) -> Profile | None:
+    """The specific criterion most about this component, offered as guidance only.
+
+    Must match the component itself; ranked by how many of its subject terms
+    appear in the component and description (bushing + porcelain -> §4.7).
+    """
+    comp = component.lower()
+    both = f"{component} {description}".lower()
+    best, best_hits = None, 0
+    for p in PROFILES:
+        excl = _PATTERNS[p.section][2]
+        if p.universal or not subject_matches(p, comp) or (excl and excl.search(both)):
+            continue
+        hits = _subject_hits(p, both)
+        if hits > best_hits:
+            best, best_hits = p, hits
+    return best
 
 
 def has_extent(report: DescriptionReport) -> bool:
@@ -179,8 +262,6 @@ def evaluate(description: str, component: str = "",
                 "QP-104 Rev C acceptance criterion (QP-101 §4.5)."
             )
     else:
-        found = find_citations(description)
-        agreed = [c for c in found if c.clause.section in allowed]
         scope_terms = outside_visual_scope(description)
         if scope_terms:
             reasons.append(
@@ -188,30 +269,46 @@ def evaluate(description: str, component: str = "",
                 "QP-104 Rev C covers visual inspection only (§1). Requirement "
                 "reference set to 'Unknown — needs review' (QP-101 §7.2)."
             )
-        elif not category:
-            reasons.append(
-                "Defect type not recognized, so no requirement can be cited. "
-                "Requirement reference set to 'Unknown — needs review' (QP-101 §7.2)."
-            )
-        elif not agreed:
-            reasons.append(
-                f"No controlled source agrees with defect code {code}. "
-                "Requirement reference set to 'Unknown — needs review' (QP-101 §7.2)."
-            )
         else:
-            conflict = material_conflict(agreed[0].clause.section, component, description)
-            if conflict:
-                rel_sec, material = conflict
-                related = criteria[rel_sec].citation
+            eligible = eligible_profiles(component, description)
+            scores = {c.clause.section: c for c in
+                      find_citations(description, k=len(criteria), min_score=0.0)}
+            ranked_el = sorted(eligible, key=lambda p: (
+                -(scores[p.section].score if p.section in scores else 0.0), p.section))
+            top = ranked_el[0] if ranked_el else None
+            top_s = scores[top.section].score if top and top.section in scores else 0.0
+            second_s = (scores[ranked_el[1].section].score
+                        if len(ranked_el) > 1 and ranked_el[1].section in scores else 0.0)
+            if not eligible:
+                rel = related_profile(component, description)
+                ruled_out = excluded_by_material(component, description)
+                why = ("" if not ruled_out else " (" + "; ".join(
+                    f"§{sec} {criteria[sec].title} does not apply to {mat}"
+                    for sec, mat in ruled_out) + ")")
+                if rel:
+                    related = criteria[rel.section].citation
+                    reasons.append(
+                        f"No QP-104 criterion covers this condition on this component{why}. {related} "
+                        "is related guidance only; no acceptance criterion confirmed. Requirement "
+                        "reference set to 'Unknown — needs review' (QP-101 §7.2)."
+                    )
+                else:
+                    reasons.append(
+                        "No QP-104 criterion matches both the component and the observed "
+                        f"condition{why}. Requirement reference set to 'Unknown — needs review' "
+                        "(QP-101 §7.2)."
+                    )
+            elif len(ranked_el) > 1 and top_s <= second_s:
+                secs = " and ".join(f"§{p.section}" for p in ranked_el[:2])
                 reasons.append(
-                    f"Defect code {code} points to §{COATING_SECTION} Coating and paint, but the "
-                    f"surface is {material}. {related} is related guidance only; no acceptance "
-                    "criterion confirmed. Requirement reference set to 'Unknown — needs review' "
-                    "(QP-101 §7.2)."
+                    f"Ambiguous: {secs} both fit equally. Requirement reference set to "
+                    "'Unknown — needs review' (QP-101 §7.2)."
                 )
             else:
-                citation = agreed[0]
-                ref = citation.clause.citation
+                c = criteria[top.section]
+                found = scores.get(top.section)
+                citation = Citation(c, found.score if found else 0.0, found.via_code if found else None)
+                ref = c.citation
 
     status = READY if not reasons else REVIEW
     return GateResult(status, ref, code, category, citation, report, reasons,

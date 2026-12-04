@@ -52,8 +52,9 @@ def engine_config() -> dict:
         "unknown_ref": gate.UNKNOWN_REF,
         "extent_patterns": [p.pattern for p in gate.EXTENT_PATTERNS],
         "test_result_patterns": [p.pattern for p in gate.TEST_RESULT_PATTERNS],
-        "coating_section": gate.COATING_SECTION,
-        "non_coated": [[p.pattern, rel, mat] for p, rel, mat in gate.NON_COATED],
+        "profiles": [{"section": p.section, "subject": list(p.subject),
+                      "conditions": list(p.conditions), "exclude": list(p.exclude)}
+                     for p in gate.PROFILES],
     }
 
 
@@ -168,8 +169,8 @@ footer { margin-top: 28px; color: var(--muted); font-size: .85rem; }
   <h1>NCR Description Assistant</h1>
   <p class="lede">Checks a nonconformance report before it is submitted: is the description
     observation-only and complete, and which acceptance criterion does it violate? Every citation
-    comes from a controlled document and is released only when the defect code and the cited
-    clause agree; anything else goes to inspector review. Runs entirely in your browser; nothing you type is sent anywhere.</p>
+    comes from a controlled document and is released only when the clause fits the component,
+    the observed condition and the material; anything else goes to inspector review. Runs entirely in your browser; nothing you type is sent anywhere.</p>
   <div class="grid">
     <section class="card">
       <div class="field">
@@ -323,8 +324,8 @@ short_description: Check NCRs against controlled documents, with citations
 Checks a nonconformance report before it is submitted: the description must
 be observation-only and complete, and the requirement it violates is cited
 from a set of controlled documents. A citation is released only when the
-defect code and the retrieved clause agree; otherwise the NCR is routed to
-inspector review.
+clause fits the component, the observed condition and the material; otherwise
+the NCR is routed to inspector review.
 A single self-contained page: no server, no external scripts, and nothing
 typed leaves the browser. All documents and example data are fictional.
 

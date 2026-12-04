@@ -104,3 +104,29 @@ def test_coating_citation_still_released_on_painted_surfaces():
                       component="Tank front panel")
     assert g.requirement_ref == "QP-104 Rev C §4.1"
     assert g.related_guidance is None
+
+
+# --- Component-aware eligibility ---------------------------------------------
+
+def test_component_guides_but_does_not_dictate():
+    # A bushing can have a fastener defect: §4.4, not the bushing clause §4.7.
+    g = gate.evaluate("2 of 6 mounting bolts loose on rear side of flange", component="HV bushing #1")
+    assert g.requirement_ref == "QP-104 Rev C §4.4"
+
+
+def test_specific_clause_preferred_over_general():
+    # Missing bolts fit §4.4 (fasteners) and §4.11 (completeness); §4.4 governs.
+    names = [p.section for p in gate.eligible_profiles("Cover", "2 cover bolts missing on rear edge")]
+    assert names == ["4.4"]
+
+
+def test_condition_must_be_in_description_not_component():
+    # A component named "Gasket" alone does not make a dimensional finding a gasket defect.
+    assert all(p.section != "4.3" for p in gate.eligible_profiles(
+        "Gasket", "Flange spacing 3 mm over drawing tolerance"))
+
+
+def test_every_profile_points_to_a_real_criterion():
+    sections = {c.section for c in gate.load_clauses()
+                if c.doc_id == "QP-104" and c.section.startswith(("4.", "5."))}
+    assert {p.section for p in gate.PROFILES} == sections

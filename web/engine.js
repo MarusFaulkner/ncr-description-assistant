@@ -188,13 +188,49 @@ function makeEngine(CFG) {
     return out;
   }
 
-  const COATING = CFG.coating_section;
-  const NON_COATED = CFG.non_coated.map(([p, rel, mat]) => [new RegExp(p), rel, mat]);
-  function materialConflict(section, component, description) {
-    if (section !== COATING) return null;
-    const text = `${component} ${description}`.toLowerCase();
-    for (const [p, rel, mat] of NON_COATED) if (p.test(text)) return [rel, mat];
-    return null;
+  // Component-aware eligibility (mirrors gate.py profiles).
+  const alt = (terms) => (terms.length ? new RegExp("\\b(?:" + terms.join("|") + ")") : null);
+  const PROFILES = CFG.profiles.map((p) => ({
+    ...p,
+    universal: p.subject.includes(".*"),
+    subj: p.subject.includes(".*") ? null : alt(p.subject),
+    cond: alt(p.conditions),
+    excl: alt(p.exclude),
+  }));
+  const subjectMatches = (p, text) => p.universal || (p.subj !== null && p.subj.test(text));
+
+  function eligibleProfiles(component, description) {
+    const desc = description.toLowerCase();
+    const both = `${component} ${description}`.toLowerCase();
+    const out = PROFILES.filter((p) => subjectMatches(p, both) && p.cond && p.cond.test(desc)
+      && !(p.excl && p.excl.test(both)));
+    const specific = out.filter((p) => !p.universal);
+    return specific.length ? specific : out;
+  }
+
+  function excludedByMaterial(component, description) {
+    const desc = description.toLowerCase();
+    const both = `${component} ${description}`.toLowerCase();
+    const out = [];
+    for (const p of PROFILES) {
+      if (p.cond && p.cond.test(desc) && p.excl) {
+        const m = both.match(p.excl);
+        if (m) out.push([p.section, m[0]]);
+      }
+    }
+    return out;
+  }
+
+  function relatedProfile(component, description) {
+    const comp = component.toLowerCase();
+    const both = `${component} ${description}`.toLowerCase();
+    let best = null, bestHits = 0;
+    for (const p of PROFILES) {
+      if (p.universal || !subjectMatches(p, comp) || (p.excl && p.excl.test(both))) continue;
+      const hits = p.subject.filter((t) => new RegExp("\\b(?:" + t + ")").test(both)).length;
+      if (hits > bestHits) { best = p; bestHits = hits; }
+    }
+    return best;
   }
 
   function parseRequirementRef(ref) {
@@ -233,24 +269,32 @@ function makeEngine(CFG) {
         reasons.push(`Requirement reference '${requirementRef.trim()}' is not a QP-104 Rev C acceptance criterion (QP-101 §4.5).`);
       }
     } else {
-      const found = findCitations(description);
-      const agreed = found.filter((c) => allowed.includes(c.clause.section));
       const scope = outsideVisualScope(description);
       if (scope.length) {
         reasons.push(`Describes a test or measurement result (${[...new Set(scope)].join(", ")}); QP-104 Rev C covers visual inspection only (§1). Requirement reference set to 'Unknown — needs review' (QP-101 §7.2).`);
-      } else if (!category) {
-        reasons.push("Defect type not recognized, so no requirement can be cited. Requirement reference set to 'Unknown — needs review' (QP-101 §7.2).");
-      } else if (!agreed.length) {
-        reasons.push(`No controlled source agrees with defect code ${code}. Requirement reference set to 'Unknown — needs review' (QP-101 §7.2).`);
       } else {
-        const conflict = materialConflict(agreed[0].clause.section, component, description);
-        if (conflict) {
-          const [relSec, material] = conflict;
-          related = cite(CRITERIA.get(relSec));
-          reasons.push(`Defect code ${code} points to §${COATING} Coating and paint, but the surface is ${material}. ${related} is related guidance only; no acceptance criterion confirmed. Requirement reference set to 'Unknown — needs review' (QP-101 §7.2).`);
+        const eligible = eligibleProfiles(component, description);
+        const scores = new Map(findCitations(description, CRITERIA.size, 0.0).map((c) => [c.clause.section, c]));
+        const sc = (p) => (scores.has(p.section) ? scores.get(p.section).score : 0.0);
+        const rankedEl = [...eligible].sort((a, b) => sc(b) - sc(a) || cmp(a.section, b.section));
+        const top = rankedEl[0];
+        if (!eligible.length) {
+          const rel = relatedProfile(component, description);
+          const ruled = excludedByMaterial(component, description);
+          const why = ruled.length ? " (" + ruled.map(([sec, mat]) => `§${sec} ${CRITERIA.get(sec).title} does not apply to ${mat}`).join("; ") + ")" : "";
+          if (rel) {
+            related = cite(CRITERIA.get(rel.section));
+            reasons.push(`No QP-104 criterion covers this condition on this component${why}. ${related} is related guidance only; no acceptance criterion confirmed. Requirement reference set to 'Unknown — needs review' (QP-101 §7.2).`);
+          } else {
+            reasons.push(`No QP-104 criterion matches both the component and the observed condition${why}. Requirement reference set to 'Unknown — needs review' (QP-101 §7.2).`);
+          }
+        } else if (rankedEl.length > 1 && sc(top) <= sc(rankedEl[1])) {
+          reasons.push(`Ambiguous: ${rankedEl.slice(0, 2).map((p) => "§" + p.section).join(" and ")} both fit equally. Requirement reference set to 'Unknown — needs review' (QP-101 §7.2).`);
         } else {
-          citation = agreed[0];
-          ref = cite(citation.clause);
+          const c = CRITERIA.get(top.section);
+          const f = scores.get(top.section);
+          citation = { clause: c, score: f ? f.score : 0.0, via_code: f ? f.via_code : null };
+          ref = cite(c);
         }
       }
     }

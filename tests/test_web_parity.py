@@ -120,8 +120,13 @@ def _run_js_gate(cases: list[tuple[str, str, str]]) -> list[dict]:
     return json.loads(proc.stdout)
 
 
+def _set_d_cases() -> list[tuple[str, str, str]]:
+    with (ROOT / "data" / "qp104_test_set_d.csv").open(encoding="utf-8") as f:
+        return [(r["description"], r["component"], "") for r in csv.DictReader(f)]
+
+
 def test_js_citations_and_gate_match_python():
-    cases = [(t, "component", "") for t in _all_texts()] + GATE_CASES
+    cases = [(t, "component", "") for t in _all_texts()] + GATE_CASES + _set_d_cases()
     js_results = _run_js_gate(cases)
     assert len(js_results) == len(cases)
     for (desc, comp, ref), js in zip(cases, js_results):

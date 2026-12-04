@@ -15,8 +15,8 @@ short_description: Check NCRs against controlled documents, with citations
 Checks a nonconformance report before it is submitted: the description must
 be observation-only and complete, and the requirement it violates is cited
 from a set of controlled documents. A citation is released only when the
-defect code and the retrieved clause agree; otherwise the NCR is routed to
-inspector review.
+clause fits the component, the observed condition and the material; otherwise
+the NCR is routed to inspector review.
 A single self-contained page: no server, no external scripts, and nothing
 typed leaves the browser. All documents and example data are fictional.
 
