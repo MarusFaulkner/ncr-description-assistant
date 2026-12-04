@@ -126,6 +126,8 @@ four defects. Full records, root causes and screenshots:
 | SW-NCR-004 | Bent, dented radiator fin released as §5.1 Shipping Preparation with no shipping context | Closed: Revision 2, validated on Set F |
 | SW-NCR-005 | "Radiator fin" accepted as a location, giving 100/100 | Closed: Revision 2, validated on Set F |
 | SW-NCR-006 | Score label "Actionable" shown when location is missing | Open, deferred (Minor) |
+| SW-NCR-007 | "Main rating plate" not recognized as a location (false rejection) | Candidate, deferred to Revision 3 (Minor) |
+| SW-NCR-008 | "Radiator 2 fins" accepted as located; parent identified, damaged fins not (false acceptance) | Candidate, deferred to Revision 3 (Major) |
 
 SW-NCR-004 and -005 were found after the final validation round. Revision 2
 (tag `rev2-freeze`) fixes them; it was frozen before Test Set F was written and
@@ -149,6 +151,13 @@ Both withheld citations were missing synonyms ("dispatch… transportation",
 knowing what Revision 2 fixed, so it tests those fixes closely but is narrower
 than Set E, where comparable code released 4 wrong citations in 20. One set of
 20 is not proof; inspector review remains required.
+
+**Release status.** Revision 2 is the current release and this development
+cycle is closed. Open and candidate defects (SW-NCR-006, -007, -008, and the
+Set F synonym gaps) are deferred to Revision 3, which will be frozen and
+validated on a fresh test set. The inspector remains responsible for an
+accurate, detailed NCR; the tool assists with that responsibility and does
+not replace professional judgment.
 
 The first fix for SW-NCR-003 was a narrow exception. On Test Set D (built to
 probe component-vs-defect conflicts) it cut wrong releases only from 5/20 to

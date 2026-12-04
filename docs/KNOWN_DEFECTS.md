@@ -88,11 +88,45 @@ as keyword match share, not confidence.
 | Root cause | The original 0–100 score labels 75 and above "Actionable"; condition + measurement + length reach 75 without a location |
 | Why deferred | Changing the grade bands changes the original description scorer and its published held-out results; it belongs in a separate revision with its own evaluation. The release gate decision is correct. |
 
-## Observations from Test Set F (not yet logged as defects)
+## Observations from Test Set F
 
 - F-015 "dispatch preparation… for transportation": stage words not in the §5
   stage list, so a valid §5.3 citation was withheld (safe failure).
 - F-012 "metal shavings": synonym missing from the §4.10 profile; valid
   citation withheld (safe failure).
-- F-020 "Main rating plate": Location shown as No; "rating plate" is not a
-  location term. Not part of the inspector's location checks; candidate defect.
+
+## Candidate defects (deferred to Revision 3)
+
+Found by Marcus Faulkner, manual inspector testing, after Revision 2 was
+validated. Documentation only: the Revision 2 application logic is unchanged,
+and its frozen baseline (`rev2-freeze`) and Test Set F results stand.
+
+| ID | Finding | Failure type | Severity | Status |
+|---|---|---|---|---|
+| SW-NCR-007 | "Main rating plate" not recognized as a sufficient location | False rejection | Minor | Candidate, deferred to Revision 3 |
+| SW-NCR-008 | Parent assembly identified, but the affected sub-features not located | False acceptance | Major | Candidate, deferred to Revision 3 |
+
+### SW-NCR-007: Rating plate not recognized as a location (candidate)
+
+| Field | Finding |
+|---|---|
+| Input | Test Set F, F-020. Component: Transformer nameplate. Description: "Main rating plate serial number 26048 differs from order serial number 26084." |
+| Actual | Location: No |
+| Expected | Location: Yes; a single, uniquely identified plate is a sufficient location |
+| Suspected root cause | "rating plate" is not a location term ("nameplate" is) |
+| Impact | Safe direction: a complete description is marked incomplete |
+
+### SW-NCR-008: Sub-feature of an identified assembly accepted as located (candidate)
+
+| Field | Finding |
+|---|---|
+| Input | Component: Radiator. Description: "Radiator 2 fins is bent 3 inches, and have a 4mm dent." (live Revision 2) |
+| Actual | Location: Yes; Actionable 100/100. Citation correctly held (no shipping stage) |
+| Expected | Location: No. "Radiator 2" identifies the parent assembly, not which fins are damaged; an inspector would still have to search every fin on radiator 2 |
+| Suspected root cause | Insufficient sub-component location validation: an identifier on the parent assembly ("radiator 2") satisfies the repeated-feature rule, which does not check whether the defect is on a repeated sub-feature (fin, shed, tube) needing its own position |
+| Impact | False acceptance: an NCR that would be returned under QP-101 §4.2 is shown as complete |
+| Planned correction (Revision 3) | When a repeated sub-feature is named, require its own position (e.g., "fins 3–5, outer row, top"), not only the parent's identifier; validate on a fresh test set |
+
+Responsibility: the inspector remains responsible for an accurate, detailed
+NCR. The tool assists with that responsibility; it does not replace
+professional judgment.
