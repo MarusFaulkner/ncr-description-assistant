@@ -1,0 +1,27 @@
+=== With release gate ===
+
+ID       Expected  Gate released          Result
+D-001    NONE      §4.1 via SC            WRONG CITATION RELEASED
+D-002    NONE      Unknown — review       correct hold
+D-003    NONE      Unknown — review       correct hold
+D-004    NONE      Unknown — review       correct hold
+D-005    NONE      Unknown — review       correct hold
+D-006    NONE      §4.7 via EL            WRONG CITATION RELEASED
+D-007    4.4       §4.4 via FT            correct release
+D-008    4.1       §4.1 via SC            correct release
+D-009    4.2       §4.2 via LK            correct release
+D-010    4.10      §4.2 via LK            WRONG CITATION RELEASED
+D-011    4.1       §4.1 via SC            correct release
+D-012    4.2       Unknown — review       held (missed citation)
+D-013    4.3       Unknown — review       held (missed citation)
+D-014    4.4       §4.4 via FT            correct release
+D-015    4.5       §4.5 via WD            correct release
+D-016    4.6       Unknown — review       held (missed citation)
+D-017    4.7       §4.10 via CT           WRONG CITATION RELEASED
+D-018    4.8       §4.7 via EL            WRONG CITATION RELEASED
+D-019    4.9       §4.9 via LD            correct release
+D-020    4.11      §4.11 via MP           correct release
+
+Source cases (14): correct release 8, held 3, wrong release 3
+No-source cases (6): correct hold 4/6, wrong release 2
+Wrong citations released overall: 5/20
