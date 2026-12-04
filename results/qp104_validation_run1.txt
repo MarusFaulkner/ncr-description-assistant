@@ -1,0 +1,25 @@
+ID       Expected  Got (top 3)                        Result
+NCR-001  4.10      §4.4, §4.10                        top-3
+NCR-002  NONE      §4.11, §4.10                       FALSE CITATION
+NCR-003  4.11      §4.10, §5.2, §4.8                  MISS
+NCR-004  4.10      §4.1                               MISS
+NCR-005  4.7       §4.7, §4.2                         top-1
+NCR-006  4.2       §4.2                               top-1
+NCR-007  4.6       §4.3                               MISS
+NCR-008  4.3       §4.3, §5.3                         top-1
+NCR-009  4.6       §4.10                              MISS
+NCR-010  4.6       §4.1, §4.5, §4.7                   MISS
+NCR-011  4.1       §4.1                               top-1
+NCR-012  4.2+4.3   §4.3, §4.2, §4.10                  top-1 | both cited
+NCR-013  4.8       §4.7, §4.8                         top-3
+NCR-014  4.8       §4.11, §4.5                        MISS
+NCR-015  4.11      §5.2, §4.8                         MISS
+NCR-016  NONE      §4.5                               FALSE CITATION
+NCR-017  NONE      §4.1, §4.2                         FALSE CITATION
+NCR-018  NONE      §4.2, §4.10, §5.3                  FALSE CITATION
+NCR-019  NONE      §4.2, §5.1, §4.10                  FALSE CITATION
+NCR-020  NONE      §4.2, §4.10                        FALSE CITATION
+
+Source cases (14):    top-1 5/14 (36%)   top-3 7/14 (50%)
+No-source cases (6): correct abstention 0/6  false citations 6
+Multi-citation cases: both sections cited 1/1
