@@ -12,6 +12,7 @@ import csv
 import sys
 from pathlib import Path
 
+from ncr_assistant.gate import evaluate as gate_evaluate
 from ncr_assistant.retrieval import find_citations
 
 DEFAULT = Path(__file__).parent / "data" / "qp104_validation_set.csv"
@@ -55,5 +56,45 @@ def main(path: Path = DEFAULT) -> None:
         print(f"Multi-citation cases: both sections cited {both}/{multi}")
 
 
+def main_gate(path: Path = DEFAULT) -> None:
+    """Score the release gate: released citation vs 'Unknown — needs review'."""
+    rows = list(csv.DictReader(path.open(encoding="utf-8")))
+    right = wrong_src = held_src = abstain = false_rel = 0
+    print(f"\n{'ID':8} {'Expected':9} {'Gate released':22} Result")
+    for r in rows:
+        # Component filled so only the citation decision is measured.
+        g = gate_evaluate(r["description"], component="(provided)")
+        sec = g.citation.clause.section if g.citation else None
+        shown = f"§{sec} via {g.defect_code}" if sec else "Unknown — review"
+        if r["expected"] == "NONE":
+            ok = sec is None
+            abstain += ok
+            false_rel += not ok
+            result = "correct hold" if ok else "WRONG CITATION RELEASED"
+        else:
+            exp = r["expected"].split("+")
+            if sec is None:
+                held_src += 1
+                result = "held (missed citation)"
+            elif sec in exp:
+                right += 1
+                result = "correct release"
+            else:
+                wrong_src += 1
+                result = "WRONG CITATION RELEASED"
+        print(f"{r['id']:8} {r['expected']:9} {shown:22} {result}")
+    n = sum(1 for r in rows if r["expected"] != "NONE")
+    m = len(rows) - n
+    print(f"\nSource cases ({n}): correct release {right}, held {held_src}, "
+          f"wrong release {wrong_src}")
+    print(f"No-source cases ({m}): correct hold {abstain}/{m}, "
+          f"wrong release {false_rel}")
+    print(f"Wrong citations released overall: {wrong_src + false_rel}/{len(rows)}")
+
+
 if __name__ == "__main__":
-    main(Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT)
+    target = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT
+    print("=== Search only ===")
+    main(target)
+    print("\n=== With release gate ===")
+    main_gate(target)

@@ -1,0 +1,53 @@
+=== Search only ===
+ID       Expected  Got (top 3)                        Result
+B-001    4.10      §4.8, §4.10                        top-3
+B-002    4.6       §4.6                               top-1
+B-003    4.11      §5.2, §4.11                        top-3
+B-004    NONE      §4.5, §4.7, §4.8                   FALSE CITATION
+B-005    4.10      §4.1, §4.10                        top-3
+B-006    4.5       §4.5, §4.1, §4.10                  top-1
+B-007    4.1       §4.1                               top-1
+B-008    NONE      §4.10, §5.1                        FALSE CITATION
+B-009    4.4       §4.4                               top-1
+B-010    4.8       §4.8                               top-1
+B-011    NONE      §4.7, §4.8, §4.1                   FALSE CITATION
+B-012    NONE      §4.7, §4.8, §4.9                   FALSE CITATION
+B-013    4.3       §4.3, §4.2                         top-1
+B-014    4.7       §4.7, §4.1, §4.5                   top-1
+B-015    4.2       §4.2                               top-1
+B-016    4.6       §4.6, §4.8                         top-1
+B-017    NONE      §4.10                              FALSE CITATION
+B-018    NONE      §4.2, §4.10                        FALSE CITATION
+B-019    5.1       §5.1                               top-1
+B-020    5.3       §5.3, §5.1, §5.2                   top-1
+
+Source cases (14):    top-1 11/14 (79%)   top-3 14/14 (100%)
+No-source cases (6): correct abstention 0/6  false citations 6
+
+=== With release gate ===
+
+ID       Expected  Gate released          Result
+B-001    4.10      §4.8 via EL            WRONG CITATION RELEASED
+B-002    4.6       §4.6 via DM            correct release
+B-003    4.11      §4.11 via MP           correct release
+B-004    NONE      §4.7 via EL            WRONG CITATION RELEASED
+B-005    4.10      §4.10 via CT           correct release
+B-006    4.5       §4.5 via WD            correct release
+B-007    4.1       §4.1 via SC            correct release
+B-008    NONE      §5.1 via HS            WRONG CITATION RELEASED
+B-009    4.4       §4.4 via FT            correct release
+B-010    4.8       §4.8 via EL            correct release
+B-011    NONE      §4.7 via EL            WRONG CITATION RELEASED
+B-012    NONE      §4.7 via EL            WRONG CITATION RELEASED
+B-013    4.3       Unknown — review       held (missed citation)
+B-014    4.7       §4.5 via WD            WRONG CITATION RELEASED
+B-015    4.2       §4.2 via LK            correct release
+B-016    4.6       §4.6 via DM            correct release
+B-017    NONE      Unknown — review       correct hold
+B-018    NONE      Unknown — review       correct hold
+B-019    5.1       §5.1 via HS            correct release
+B-020    5.3       §5.1 via HS            WRONG CITATION RELEASED
+
+Source cases (14): correct release 10, held 1, wrong release 3
+No-source cases (6): correct hold 2/6, wrong release 4
+Wrong citations released overall: 7/20
