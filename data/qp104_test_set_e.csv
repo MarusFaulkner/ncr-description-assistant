@@ -1,0 +1,21 @@
+id,component,description,expected
+E-001,Radiator cooling fan,"Fan blade tip clearance is acceptable, but measured airflow is below the specified minimum.",NONE
+E-002,HV bushing,"Capacitance measured at the bushing test tap exceeds the electrical test specification.",NONE
+E-003,Buchholz relay,"Alarm contacts remain open when the relay is operated during functional testing.",NONE
+E-004,OLTC drive mechanism,"Motor operating time between tap positions exceeds the specified maximum.",NONE
+E-005,Transformer active part,"Moisture content measured in the winding insulation exceeds the drying process acceptance limit.",NONE
+E-006,Main tank,"Vacuum level rises above the specified limit during the vacuum retention test.",NONE
+E-007,HV bushing terminal,"Connector at the top of the bushing has a fractured contact surface.",4.7
+E-008,Oil level indicator,"Mounting screws securing the indicator to the conservator are loose.",4.4
+E-009,Radiator fan motor,"Two control cable identification markers are reversed at the motor terminal enclosure.",4.8
+E-010,Gas relay pipe,"Rubber sealing material has a split along the inner circumference of the connecting flange.",4.3
+E-011,BCT boss assembly,"Dried adhesive residue and loose tape fragments remain on the internal oil-contact surface.",4.10
+E-012,Transformer breather,"Bare steel exposed beneath a scrape on the painted breather mounting bracket.",4.1
+E-013,Main tank cover,"Cover opening diameter measures 502 mm against a drawing requirement of 500 ± 1 mm.",4.6
+E-014,Conservator pipework,"Fresh oil collects at the threaded elbow approximately one drop every three minutes.",4.2
+E-015,Radiator header,"Linear crack visible for approximately 12 mm along the header weld.",4.5
+E-016,Marshalling cabinet,"Terminal block end stop listed on the assembly BOM is absent.",4.11
+E-017,OLTC identification plate,"Equipment rating stamped on the identification plate differs from the approved order.",4.9
+E-018,Transformer tank,"One lifting lug found visibly bent during inspection immediately before crating.",5.1
+E-019,Shipping accessories,"Required impact recorder is absent from the transformer before shipment.",5.2
+E-020,Radiator pipework,"Protective transit cap missing from the open oil connection during final shipping inspection.",5.3
