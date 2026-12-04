@@ -137,7 +137,7 @@ h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: 
 .status.review { background: var(--warn-bg); color: var(--warn); }
 .reasons { margin: 8px 0 0; padding-left: 20px; } .reasons li { margin-bottom: 6px; }
 .ref { font-weight: 700; font-size: 1.05rem; margin: 0; }
-.ref a { color: var(--accent); }
+.ref a, .ref-meta a { color: var(--accent); }
 .ref-meta { color: var(--muted); font-size: .9rem; margin: 2px 0 8px; }
 blockquote { margin: 0; padding: 10px 12px; background: var(--quote); border-left: 3px solid var(--accent);
   border-radius: 0 6px 6px 0; font-size: .92rem; }
