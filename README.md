@@ -141,12 +141,46 @@ added by editing a profile, not code.
 |---|---|
 | Before any SW-NCR-003 fix (clean) | 5/20 |
 | Narrow exception (exposed) | 4/20 |
-| Component-aware profiles (exposed, see below) | 0/20 |
+| Component-aware profiles (exposed, development only) | 0/20 |
 
 **These post-fix numbers are development results, not validation.** Set D and
 all earlier sets were read while the profiles were written, and some profile
-terms came directly from those cases. Test Set E is written only after this
-implementation is frozen, and is the final planned validation round.
+terms came directly from those cases.
+
+### Final validation: Test Set E
+
+The implementation was frozen (tag `set-e-freeze`) before Test Set E was
+written or seen: 6 unsupported conditions, 6 component-vs-defect conflicts,
+8 normal findings. It was scored once. Earlier versions were scored on the
+same set for comparison.
+
+| Test Set E (20, unseen) | Search only | Gate v2 (word agreement) | **Component-aware (frozen)** |
+|---|---|---|---|
+| **Wrong citations released** | 11/20 | 4/20 | **4/20** |
+| Unsupported conditions held | 1/6 | 6/6 | 4/6 |
+| Valid citations released | 8/14 | 5/14 | 8/14 |
+| Valid citations withheld | 0/14 | 5/14 | 4/14 |
+
+**The redesign did not reduce wrong releases on unseen data.** It released more
+valid citations than gate v2 (8 vs 5), but cited two unsupported conditions
+that gate v2 held: the riskier direction. Development results (1 wrong release
+in 80 cases on Sets A–D) against 4 in 20 on Set E is a measured overfitting gap.
+
+| Case | Error | Root cause |
+|---|---|---|
+| E-018 bent lifting lug → §4.10 | wrong release | Profile term "found" copied from earlier test cases (overfitting) |
+| E-019 impact recorder absent → §5.1 | wrong release | "impact" has two meanings (handling damage vs impact recorder) |
+| E-001 "clearance is acceptable" → §4.6 | wrong release | Negation not understood |
+| E-005 winding moisture measured → §4.10 | wrong release | Measured-value wording not caught by the scope rule |
+| E-007, E-009, E-014, E-016 | valid citation withheld | Synonyms missing: fractured, reversed, collects, absent |
+
+**Conclusion.** Structured profiles made citation logic explainable and
+maintainable (behavior lives in one data file traceable to each clause) but
+not more accurate: word matching still fails on synonyms, negation and words
+with two meanings. Releasing a wrong requirement 4 times in 20 means this tool
+must not cite without inspector review in any real use. Set E was the final
+planned round; no changes were made after scoring. Matching by meaning, not
+words, is the next thing to evaluate.
 
 Limits: test cases are few; the expected answers come from one reviewer,
 not an independent panel; keyword matching misses wording the documents don't
