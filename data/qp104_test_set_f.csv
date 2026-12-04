@@ -1,0 +1,21 @@
+id,component,description,expected,location
+F-001,Conservator,"A 20 mm dent observed on the underside during in-process assembly.",NONE,
+F-002,Radiator header,"Upper connection opening uncovered during assembly between fabrication operations.",NONE,
+F-003,OLTC mechanism,"Mechanical position indicator remains at position 5 when the selector moves to position 6.",NONE,
+F-004,HV bushing,"Power factor measured at the test tap exceeds the specified electrical acceptance limit.",NONE,
+F-005,Main tank,"Pressure decreases by 2 psi during the specified pressure retention test.",NONE,
+F-006,Radiator fan,"Axial movement of the motor shaft measures 2 mm, exceeding the manufacturer's service limit.",NONE,
+F-007,Radiator assembly,"One radiator mounting bolt missing.",4.4,insufficient
+F-008,LV bushing assembly,"One porcelain shed chipped approximately 6 mm.",4.7,insufficient
+F-009,Main tank,"Oil seeping from drain valve body connection, approximately two drops per minute.",4.2,sufficient
+F-010,Conservator support,"Paint peeling across a 30 mm area on the underside of the rear support bracket.",4.1,sufficient
+F-011,Control cabinet,"Insulation split for 8 mm on conductor W17 adjacent to terminal X3.",4.8,sufficient
+F-012,Bushing turret,"Three metal shavings observed on the internal oil-contact surface of turret B2.",4.10,sufficient
+F-013,Radiator assembly,"Before crating, radiator R3 lower header has a 25 mm impact dent.",5.1,
+F-014,Conservator,"During receiving inspection, the east-end pipe fitting is visibly bent approximately 15 degrees.",5.1,
+F-015,Main tank,"At dispatch preparation, the upper filling port remains unsealed for transportation.",5.3,
+F-016,Tank cover,"Bolt at position C7 lacks a torque-verification mark; measured torque 45 N·m.",4.4,sufficient
+F-017,HV bushing,"Phase B porcelain creepage shed has a 10 mm crack on its outer edge.",4.7,sufficient
+F-018,Gas pipe flange,"Gasket protrudes 5 mm beyond the flange edge at the six o'clock position.",4.3,
+F-019,Main tank,"Surface porosity visible at three points along the lower rear seam weld.",4.5,
+F-020,Transformer nameplate,"Main rating plate serial number 26048 differs from order serial number 26084.",4.9,
