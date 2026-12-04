@@ -88,12 +88,15 @@ GATE_CASES = [
     ("Oil weep at HV bushing #2 flange gasket, approx 1 drop per 10 min", "bushing", "see spec"),
     ("Meter reads 2 ohms across the bonding connection", "bond", ""),
     ("lunch order for second shift", "x", ""),
+    ("scratches on porcelain", "HV bushing #2", ""),
+    ("Tank front panel paint blistered, 4 places, each approx 10 mm", "Tank front panel", ""),
 ]
 
 
 def _all_texts() -> list[str]:
     texts = _texts()
-    for name in ("qp104_validation_set.csv", "qp104_test_set_b.csv", "qp104_test_set_c.csv"):
+    for name in ("qp104_validation_set.csv", "qp104_test_set_b.csv", "qp104_test_set_c.csv",
+                 "qp104_test_set_d.csv"):
         with (ROOT / "data" / name).open(encoding="utf-8") as f:
             texts += [r["description"] for r in csv.DictReader(f)]
     return texts
@@ -107,7 +110,7 @@ def _run_js_gate(cases: list[tuple[str, str, str]]) -> list[dict]:
         "console.log(JSON.stringify(inp.cases.map(([d,c,r])=>{"
         "const g=e.evaluate(d,c,r);"
         "return {f:e.findCitations(d).map(x=>[x.clause.section,x.via_code,x.score]),"
-        "status:g.status,ref:g.requirement_ref,code:g.defect_code,cat:g.category,reasons:g.reasons};})));"
+        "status:g.status,ref:g.requirement_ref,code:g.defect_code,cat:g.category,reasons:g.reasons,rel:g.related_guidance};})));"
     )
     proc = subprocess.run(
         ["node", "-e", script, str(ROOT / "web" / "engine.js")],
@@ -133,3 +136,4 @@ def test_js_citations_and_gate_match_python():
         assert js["code"] == g.defect_code, desc
         assert js["cat"] == g.category, desc
         assert js["reasons"] == g.reasons, (desc, comp, ref)
+        assert js["rel"] == g.related_guidance, desc

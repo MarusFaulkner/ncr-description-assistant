@@ -188,6 +188,15 @@ function makeEngine(CFG) {
     return out;
   }
 
+  const COATING = CFG.coating_section;
+  const NON_COATED = CFG.non_coated.map(([p, rel, mat]) => [new RegExp(p), rel, mat]);
+  function materialConflict(section, component, description) {
+    if (section !== COATING) return null;
+    const text = `${component} ${description}`.toLowerCase();
+    for (const [p, rel, mat] of NON_COATED) if (p.test(text)) return [rel, mat];
+    return null;
+  }
+
   function parseRequirementRef(ref) {
     const m = ref.toLowerCase().match(/(?:qp-?104\s*(?:rev\s*\w+\s*)?)?§?\s*(\d+\.\d+)/);
     return m ? m[1] : null;
@@ -212,6 +221,7 @@ function makeEngine(CFG) {
     const [code, allowed] = category && CFG.category_codes[category] ? CFG.category_codes[category] : [null, []];
     let citation = null;
     let ref = UNKNOWN;
+    let related = null;
 
     if (requirementRef.trim()) {
       const sec = parseRequirementRef(requirementRef);
@@ -233,14 +243,22 @@ function makeEngine(CFG) {
       } else if (!agreed.length) {
         reasons.push(`No controlled source agrees with defect code ${code}. Requirement reference set to 'Unknown — needs review' (QP-101 §7.2).`);
       } else {
-        citation = agreed[0];
-        ref = cite(citation.clause);
+        const conflict = materialConflict(agreed[0].clause.section, component, description);
+        if (conflict) {
+          const [relSec, material] = conflict;
+          related = cite(CRITERIA.get(relSec));
+          reasons.push(`Defect code ${code} points to §${COATING} Coating and paint, but the surface is ${material}. ${related} is related guidance only; no acceptance criterion confirmed. Requirement reference set to 'Unknown — needs review' (QP-101 §7.2).`);
+        } else {
+          citation = agreed[0];
+          ref = cite(citation.clause);
+        }
       }
     }
 
     return {
       status: reasons.length ? "Needs inspector review" : "Ready to submit",
       requirement_ref: ref, defect_code: code, category, citation, report, reasons,
+      related_guidance: related,
     };
   }
 

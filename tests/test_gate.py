@@ -87,3 +87,20 @@ def test_visual_dimension_with_measured_value_is_still_in_scope():
     g = gate.evaluate("Lifting lug hole diameter measured 41.2 mm, drawing max 40.5 mm",
                       component="lifting lug")
     assert g.requirement_ref == "QP-104 Rev C §4.6"
+
+
+def test_sw_ncr_003_coating_citation_withheld_on_porcelain():
+    # SW-NCR-003: scratches on bushing porcelain cited §4.1 Coating and paint.
+    g = gate.evaluate("scratches on porcelain", component="HV bushing #2")
+    assert g.citation is None
+    assert g.requirement_ref == gate.UNKNOWN_REF
+    assert g.related_guidance == "QP-104 Rev C §4.7"
+    assert any("porcelain" in r and "related guidance only" in r for r in g.reasons)
+    assert not g.ready
+
+
+def test_coating_citation_still_released_on_painted_surfaces():
+    g = gate.evaluate("Tank front panel paint blistered, 4 places, each approx 10 mm",
+                      component="Tank front panel")
+    assert g.requirement_ref == "QP-104 Rev C §4.1"
+    assert g.related_guidance is None

@@ -52,6 +52,8 @@ def engine_config() -> dict:
         "unknown_ref": gate.UNKNOWN_REF,
         "extent_patterns": [p.pattern for p in gate.EXTENT_PATTERNS],
         "test_result_patterns": [p.pattern for p in gate.TEST_RESULT_PATTERNS],
+        "coating_section": gate.COATING_SECTION,
+        "non_coated": [[p.pattern, rel, mat] for p, rel, mat in gate.NON_COATED],
     }
 
 
@@ -149,6 +151,7 @@ td:last-child { text-align: right; font-weight: 600; }
 .bar { height: 8px; background: var(--bar); border-radius: 4px; overflow: hidden; margin-top: 3px; }
 .bar span { display: block; height: 100%; background: var(--accent); }
 .placeholder { color: var(--muted); }
+.tag { font-size: .75rem; font-weight: 600; color: var(--warn); background: var(--warn-bg); border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: middle; }
 .note { color: var(--muted); font-size: .82rem; margin: 2px 0 0; }
 details.doc { margin-bottom: 10px; }
 details.doc summary { cursor: pointer; font-weight: 600; }
@@ -239,19 +242,26 @@ function render() {
     ? `<span class="flag">${escHtml(r.cause_speculation.join(", "))}</span>` : '<span class="yes">None</span>';
 
   let refHtml;
+  const tag = ready ? "" : ' <span class="tag">Suggested, not released</span>';
   if (g.citation) {
     const c = g.citation.clause;
-    refHtml = `<p class="ref"><a href="#${anchor(c)}" data-open="${anchor(c)}">${escHtml(g.requirement_ref)}</a></p>
+    refHtml = `<p class="ref"><a href="#${anchor(c)}" data-open="${anchor(c)}">${escHtml(g.requirement_ref)}</a>${tag}</p>
       <p class="ref-meta">${escHtml(c.doc_title)}: ${escHtml(c.title)}${g.citation.via_code ? ` · matched through defect code ${escHtml(g.citation.via_code)}` : ""}</p>
       <blockquote>${escHtml(c.text)}</blockquote>`;
   } else if (g.requirement_ref !== CFG.unknown_ref) {
     const sec = g.requirement_ref.split("§")[1];
     const c = CFG.clauses.find((x) => x.doc_id === "QP-104" && x.section === sec);
-    refHtml = `<p class="ref"><a href="#${anchor(c)}" data-open="${anchor(c)}">${escHtml(g.requirement_ref)}</a></p>
+    refHtml = `<p class="ref"><a href="#${anchor(c)}" data-open="${anchor(c)}">${escHtml(g.requirement_ref)}</a>${tag}</p>
       <p class="ref-meta">Entered by the inspector · ${escHtml(c.title)}</p><blockquote>${escHtml(c.text)}</blockquote>`;
   } else {
     refHtml = `<p class="unknown">${escHtml(CFG.unknown_ref)}</p>
       <p class="ref-meta">No controlled source was released. An inspector must identify the requirement (QP-101 §7.2).</p>`;
+    if (g.related_guidance) {
+      const sec = g.related_guidance.split("§")[1];
+      const c = CFG.clauses.find((x) => x.doc_id === "QP-104" && x.section === sec);
+      refHtml += `<p class="ref-meta" style="margin-top:10px">Related guidance, not a confirmed violation:
+        <a href="#${anchor(c)}" data-open="${anchor(c)}">${escHtml(g.related_guidance)}</a> (${escHtml(c.title)})</p>`;
+    }
   }
 
   const cats = ENGINE.keywordClassify(desc);

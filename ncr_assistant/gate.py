@@ -60,6 +60,29 @@ def outside_visual_scope(text: str) -> list[str]:
     return [m.group(0) for p in TEST_RESULT_PATTERNS for m in p.finditer(lower)]
 
 
+# SW-NCR-003: "scratches on porcelain" on an HV bushing cited QP-104 §4.1
+# Coating and paint. §4.1 applies to coated surfaces; QP-104 §4.7 is the
+# criterion for porcelain or composite bushing surfaces, and it does not list
+# scratches. A coating citation on a non-coated material is withheld, and the
+# component's own criterion is shown as related guidance, not as a violation.
+COATING_SECTION = "4.1"
+NON_COATED = (
+    # (pattern on component + description, related criterion, material named)
+    (re.compile(r"\bporcelain\b|\bcomposite\b"), "4.7", "porcelain or composite"),
+)
+
+
+def material_conflict(section: str, component: str, description: str) -> tuple[str, str] | None:
+    """Return (related section, material) if a coating clause is cited on a non-coated material."""
+    if section != COATING_SECTION:
+        return None
+    text = f"{component} {description}".lower()
+    for pattern, related, material in NON_COATED:
+        if pattern.search(text):
+            return related, material
+    return None
+
+
 def has_extent(report: DescriptionReport) -> bool:
     text = report.text.lower()
     return report.has_measurement or any(p.search(text) for p in EXTENT_PATTERNS)
@@ -103,6 +126,7 @@ class GateResult:
     citation: Citation | None        # the released citation, if any
     report: DescriptionReport
     reasons: list[str] = field(default_factory=list)
+    related_guidance: str | None = None  # e.g. "QP-104 Rev C §4.7": NOT a confirmed violation
 
     @property
     def ready(self) -> bool:
@@ -138,6 +162,7 @@ def evaluate(description: str, component: str = "",
     criteria = _criteria()
     citation: Citation | None = None
     ref = UNKNOWN_REF
+    related: str | None = None
 
     if requirement_ref.strip():
         sec = parse_requirement_ref(requirement_ref)
@@ -174,8 +199,20 @@ def evaluate(description: str, component: str = "",
                 "Requirement reference set to 'Unknown — needs review' (QP-101 §7.2)."
             )
         else:
-            citation = agreed[0]
-            ref = citation.clause.citation
+            conflict = material_conflict(agreed[0].clause.section, component, description)
+            if conflict:
+                rel_sec, material = conflict
+                related = criteria[rel_sec].citation
+                reasons.append(
+                    f"Defect code {code} points to §{COATING_SECTION} Coating and paint, but the "
+                    f"surface is {material}. {related} is related guidance only; no acceptance "
+                    "criterion confirmed. Requirement reference set to 'Unknown — needs review' "
+                    "(QP-101 §7.2)."
+                )
+            else:
+                citation = agreed[0]
+                ref = citation.clause.citation
 
     status = READY if not reasons else REVIEW
-    return GateResult(status, ref, code, category, citation, report, reasons)
+    return GateResult(status, ref, code, category, citation, report, reasons,
+                      related_guidance=related)
