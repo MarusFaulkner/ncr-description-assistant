@@ -70,3 +70,20 @@ def test_extent_accepts_rate_count_and_identified_item():
                  "Stripped thread on bushing mounting stud #5"):
         assert gate.has_extent(gate.check_description(text)), text
     assert not gate.has_extent(gate.check_description("bolts loose on cover"))
+
+
+def test_test_results_are_outside_visual_scope():
+    # Run 1 NCR-016 and Test Set B cases: meter and test results are not
+    # visual criteria, so nothing from QP-104 may be cited.
+    for text in ("Meter reads 2 ohms across the bonding connection",
+                 "Winding resistance on phase B exceeds the specified acceptance limit",
+                 "BCT polarity test results do not match the electrical test specification"):
+        g = gate.evaluate(text, component="x")
+        assert g.citation is None and g.requirement_ref == gate.UNKNOWN_REF, text
+        assert any("visual inspection only" in r for r in g.reasons)
+
+
+def test_visual_dimension_with_measured_value_is_still_in_scope():
+    g = gate.evaluate("Lifting lug hole diameter measured 41.2 mm, drawing max 40.5 mm",
+                      component="lifting lug")
+    assert g.requirement_ref == "QP-104 Rev C §4.6"

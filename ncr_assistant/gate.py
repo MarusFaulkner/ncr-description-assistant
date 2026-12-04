@@ -39,6 +39,28 @@ EXTENT_PATTERNS = (
 )
 
 
+# QP-104 Rev C §1 covers VISUAL inspection. A description of a test or meter
+# result is outside its scope, so no QP-104 clause may be cited for it.
+# Terms come from the document's scope and from failures in validation run 1
+# and Test Set B (resistance, polarity, dielectric, pressure/functional tests).
+TEST_RESULT_PATTERNS = (
+    re.compile(r"\btest(s|ed|ing)?\b"),
+    re.compile(r"\bresistance\b"),
+    re.compile(r"\bpolarity\b"),
+    re.compile(r"\bdielectric\b"),
+    re.compile(r"\bcontinuity\b"),
+    re.compile(r"\blab(oratory)?\b"),
+    re.compile(r"\bmegger\b"),
+    re.compile(r"\bmeter\b"),
+)
+
+
+def outside_visual_scope(text: str) -> list[str]:
+    """Return the test/measurement terms that put a description outside QP-104."""
+    lower = text.lower()
+    return [m.group(0) for p in TEST_RESULT_PATTERNS for m in p.finditer(lower)]
+
+
 def has_extent(report: DescriptionReport) -> bool:
     text = report.text.lower()
     return report.has_measurement or any(p.search(text) for p in EXTENT_PATTERNS)
@@ -135,7 +157,14 @@ def evaluate(description: str, component: str = "",
     else:
         found = find_citations(description)
         agreed = [c for c in found if c.clause.section in allowed]
-        if not category:
+        scope_terms = outside_visual_scope(description)
+        if scope_terms:
+            reasons.append(
+                f"Describes a test or measurement result ({', '.join(dict.fromkeys(scope_terms))}); "
+                "QP-104 Rev C covers visual inspection only (§1). Requirement "
+                "reference set to 'Unknown — needs review' (QP-101 §7.2)."
+            )
+        elif not category:
             reasons.append(
                 "Defect type not recognized, so no requirement can be cited. "
                 "Requirement reference set to 'Unknown — needs review' (QP-101 §7.2)."
