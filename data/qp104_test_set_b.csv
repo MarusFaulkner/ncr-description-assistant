@@ -1,0 +1,21 @@
+id,description,expected
+B-001,"Loose insulation paper found underneath the coil assembly during internal inspection.",4.10
+B-002,"Axial height of the coil assembly measures outside the specified drawing tolerance.",4.6
+B-003,"Two insulating spacers required by the coil assembly BOM were not installed.",4.11
+B-004,"Winding resistance on phase B exceeds the specified acceptance limit.",NONE
+B-005,"Metal grinding debris found inside the main transformer tank near the bottom drain opening.",4.10
+B-006,"Visible surface porosity along the internal tank weld seam.",4.5
+B-007,"Paint peeling from the external surface of the main tank near the lifting lug.",4.1
+B-008,"Internal tank pressure dropped below the specified holding pressure during the pressure test.",NONE
+B-009,"BCT mounting bolts inside the boss assembly have no torque-verification marks.",4.4
+B-010,"BCT secondary lead identification does not match the control wiring diagram.",4.8
+B-011,"Insulation resistance measurement between the BCT secondary winding and ground is below the specified minimum.",NONE
+B-012,"BCT polarity test results do not match the electrical test specification.",NONE
+B-013,"Gasket between the bushing boss and mating flange is visibly pinched.",4.3
+B-014,"Hairline crack observed on the porcelain creepage surface of the HV bushing.",4.7
+B-015,"Oil seepage reappeared around the conservator drain valve after wiping.",4.2
+B-016,"Conservator support bracket mounting hole spacing exceeds the drawing tolerance.",4.6
+B-017,"Conservator bladder failed to maintain the specified internal pressure during testing.",NONE
+B-018,"Conservator oil level indicator failed to respond during functional testing.",NONE
+B-019,"Radiator connection pipe found bent during pre-crating inspection.",5.1
+B-020,"Conservator pipe opening left unsealed during final shipping inspection.",5.3
