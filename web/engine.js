@@ -24,9 +24,16 @@ function makeEngine(CFG) {
     const words = clean.match(/\S+/g) || [];
 
     const conditions = findTerms(lower, CFG.condition_terms);
-    const hasLocation =
-      findTerms(lower, CFG.location_terms).length > 0 ||
-      CFG.location_patterns.some((p) => new RegExp(p).test(lower));
+    // SW-NCR-005: a repeated feature (fin, bolt, radiator...) needs a position.
+    const extraFeatures = CFG.repeated_features.filter((f) => !CFG.location_terms.includes(f));
+    const featureHits = findTerms(lower, CFG.location_terms.concat(extraFeatures));
+    const patternHit = CFG.location_patterns.some((p) => new RegExp(p).test(lower));
+    const locates = featureHits.length > 0 && (
+      featureHits.some((f) => !CFG.repeated_features.includes(f)) ||
+      findTerms(lower, CFG.position_qualifiers).length > 0 ||
+      CFG.identifier_patterns.concat(CFG.location_patterns).some((p) => new RegExp(p).test(lower)));
+    const hasLocation = patternHit || locates;
+    const onlyRepeated = featureHits.length > 0 && !hasLocation;
     const hasMeasurement = new RegExp(CFG.measurement_pattern, "i").test(lower);
     const vague = findTerms(lower, CFG.vague_terms);
     const cause = [];
@@ -41,7 +48,9 @@ function makeEngine(CFG) {
     else feedback.push("Name the observable condition (e.g., leak, crack, missing, loose, out of tolerance).");
 
     if (hasLocation) score += 25;
-    else feedback.push("Say where: the feature, side, phase, or position number.");
+    else feedback.push(onlyRepeated
+      ? "Say which one: a part a unit has many of (fin, bolt, radiator, bushing) needs a position or number, e.g., radiator #2, third row."
+      : "Say where: the feature, side, phase, or position number.");
 
     if (hasMeasurement) score += 25;
     else feedback.push("Add how much: a measured value with units, or a count (e.g., 2.5 mm, qty 3, 4 of 12 bolts, 1 drop per 10 min).");
@@ -196,14 +205,23 @@ function makeEngine(CFG) {
     subj: p.subject.includes(".*") ? null : alt(p.subject),
     cond: alt(p.conditions),
     excl: alt(p.exclude),
+    ctx: alt(p.context || []),
   }));
+  const contextOk = (p, text) => p.ctx === null || p.ctx.test(text);
+
+  function missingContext(component, description) {
+    const desc = description.toLowerCase();
+    const both = `${component} ${description}`.toLowerCase();
+    return PROFILES.filter((p) => subjectMatches(p, both) && p.cond && p.cond.test(desc)
+      && !(p.excl && p.excl.test(both)) && !contextOk(p, both));
+  }
   const subjectMatches = (p, text) => p.universal || (p.subj !== null && p.subj.test(text));
 
   function eligibleProfiles(component, description) {
     const desc = description.toLowerCase();
     const both = `${component} ${description}`.toLowerCase();
     const out = PROFILES.filter((p) => subjectMatches(p, both) && p.cond && p.cond.test(desc)
-      && !(p.excl && p.excl.test(both)));
+      && !(p.excl && p.excl.test(both)) && contextOk(p, both));
     const specific = out.filter((p) => !p.universal);
     return specific.length ? specific : out;
   }
@@ -279,9 +297,11 @@ function makeEngine(CFG) {
         const rankedEl = [...eligible].sort((a, b) => sc(b) - sc(a) || cmp(a.section, b.section));
         const top = rankedEl[0];
         if (!eligible.length) {
-          const rel = relatedProfile(component, description);
-          const ruled = excludedByMaterial(component, description);
-          const why = ruled.length ? " (" + ruled.map(([sec, mat]) => `§${sec} ${CRITERIA.get(sec).title} does not apply to ${mat}`).join("; ") + ")" : "";
+          const stageBlocked = missingContext(component, description);
+          const rel = stageBlocked.length ? stageBlocked[0] : relatedProfile(component, description);
+          const notes = excludedByMaterial(component, description).map(([sec, mat]) => `§${sec} ${CRITERIA.get(sec).title} does not apply to ${mat}`)
+            .concat(stageBlocked.map((p) => `§${p.section} applies only at crating, shipment, transit or receipt, and no inspection stage is stated`));
+          const why = notes.length ? " (" + notes.join("; ") + ")" : "";
           if (rel) {
             related = cite(CRITERIA.get(rel.section));
             reasons.push(`No QP-104 criterion covers this condition on this component${why}. ${related} is related guidance only; no acceptance criterion confirmed. Requirement reference set to 'Unknown — needs review' (QP-101 §7.2).`);

@@ -80,6 +80,7 @@ class Profile:
     subject: tuple[str, ...]
     conditions: tuple[str, ...]
     exclude: tuple[str, ...]
+    context: tuple[str, ...] = ()  # SW-NCR-004: required stage words (§5 clauses)
 
     @property
     def universal(self) -> bool:
@@ -93,12 +94,32 @@ def _alt(terms: tuple[str, ...]) -> re.Pattern | None:
 def load_profiles(path: Path = PROFILES_PATH) -> list[Profile]:
     data = json.loads(path.read_text(encoding="utf-8"))
     return [Profile(p["section"], tuple(p["subject"]), tuple(p["conditions"]),
-                    tuple(p["exclude"])) for p in data["profiles"]]
+                    tuple(p["exclude"]), tuple(p.get("context", ())))
+            for p in data["profiles"]]
 
 
 PROFILES = load_profiles()
 _PATTERNS = {p.section: (None if p.universal else _alt(p.subject), _alt(p.conditions),
                          _alt(p.exclude)) for p in PROFILES}
+_CONTEXT = {p.section: _alt(p.context) for p in PROFILES}
+
+
+def context_ok(p: Profile, text: str) -> bool:
+    ctx = _CONTEXT[p.section]
+    return ctx is None or bool(ctx.search(text))
+
+
+def missing_context(component: str, description: str) -> list[Profile]:
+    """Profiles that fit subject, condition and material, but not the stage."""
+    desc = description.lower()
+    both = f"{component} {description}".lower()
+    out = []
+    for p in PROFILES:
+        _, cond, excl = _PATTERNS[p.section]
+        if (subject_matches(p, both) and cond and cond.search(desc)
+                and not (excl and excl.search(both)) and not context_ok(p, both)):
+            out.append(p)
+    return out
 
 
 def subject_matches(p: Profile, text: str) -> bool:
@@ -123,6 +144,8 @@ def eligible_profiles(component: str, description: str) -> list[Profile]:
         if not (cond and cond.search(desc)):
             continue
         if excl and excl.search(both):
+            continue
+        if not context_ok(p, both):
             continue
         out.append(p)
     specific = [p for p in out if not p.universal]
@@ -280,11 +303,14 @@ def evaluate(description: str, component: str = "",
             second_s = (scores[ranked_el[1].section].score
                         if len(ranked_el) > 1 and ranked_el[1].section in scores else 0.0)
             if not eligible:
-                rel = related_profile(component, description)
+                stage_blocked = missing_context(component, description)
+                rel = stage_blocked[0] if stage_blocked else related_profile(component, description)
                 ruled_out = excluded_by_material(component, description)
-                why = ("" if not ruled_out else " (" + "; ".join(
-                    f"§{sec} {criteria[sec].title} does not apply to {mat}"
-                    for sec, mat in ruled_out) + ")")
+                notes = [f"§{sec} {criteria[sec].title} does not apply to {mat}"
+                         for sec, mat in ruled_out]
+                notes += [f"§{p.section} applies only at crating, shipment, transit or "
+                          "receipt, and no inspection stage is stated" for p in stage_blocked]
+                why = "" if not notes else " (" + "; ".join(notes) + ")"
                 if rel:
                     related = criteria[rel.section].citation
                     reasons.append(

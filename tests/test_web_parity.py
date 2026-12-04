@@ -89,6 +89,10 @@ GATE_CASES = [
     ("Meter reads 2 ohms across the bonding connection", "bond", ""),
     ("lunch order for second shift", "x", ""),
     ("scratches on porcelain", "HV bushing #2", ""),
+    ("Radiator fin is bent 3 inches and has a 4mm dent.", "Radiator", ""),
+    ("Radiator #2 outer fin dented 4 mm, found on receipt at site", "Radiator #2", ""),
+    ("Radiator #2, outer fin, third row from top, bent approximately 3 inches with a 4 mm dent.", "Radiator", ""),
+    ("Bolt loose", "Cover", ""),
     ("Tank front panel paint blistered, 4 places, each approx 10 mm", "Tank front panel", ""),
 ]
 
@@ -96,7 +100,7 @@ GATE_CASES = [
 def _all_texts() -> list[str]:
     texts = _texts()
     for name in ("qp104_validation_set.csv", "qp104_test_set_b.csv", "qp104_test_set_c.csv",
-                 "qp104_test_set_d.csv"):
+                 "qp104_test_set_d.csv", "qp104_test_set_e.csv"):
         with (ROOT / "data" / name).open(encoding="utf-8") as f:
             texts += [r["description"] for r in csv.DictReader(f)]
     return texts
@@ -121,8 +125,11 @@ def _run_js_gate(cases: list[tuple[str, str, str]]) -> list[dict]:
 
 
 def _set_d_cases() -> list[tuple[str, str, str]]:
-    with (ROOT / "data" / "qp104_test_set_d.csv").open(encoding="utf-8") as f:
-        return [(r["description"], r["component"], "") for r in csv.DictReader(f)]
+    out = []
+    for name in ("qp104_test_set_d.csv", "qp104_test_set_e.csv"):
+        with (ROOT / "data" / name).open(encoding="utf-8") as f:
+            out += [(r["description"], r["component"], "") for r in csv.DictReader(f)]
+    return out
 
 
 def test_js_citations_and_gate_match_python():

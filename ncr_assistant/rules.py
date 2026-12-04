@@ -59,6 +59,42 @@ LOCATION_PATTERNS = (
     r"\b[a-z]\d\b",               # grid refs like h1, x2
 )
 
+# SW-NCR-005: a unit has many of these, so naming one is not a location.
+# "Radiator fin is bent" scored Location: Yes because "radiator" is a location
+# term. A repeated feature needs a position qualifier or identifier.
+REPEATED_FEATURES = (
+    "fin", "bolt", "stud", "nut", "screw", "washer", "tube", "skirt",
+    "radiator", "bushing", "terminal",
+)
+
+# Words that say WHICH one or WHERE on it.
+POSITION_QUALIFIERS = (
+    "top", "bottom", "left", "right", "front", "rear", "side", "upper",
+    "lower", "inner", "outer", "center", "centre", "middle", "edge", "corner",
+    "hv", "lv", "phase", "row", "first", "second", "third", "fourth", "fifth",
+    "last", "end", "inboard", "outboard", "north", "south", "east", "west",
+)
+
+# Identifiers: a number next to a feature ("radiator 2", "bolt 5"),
+# an ordinal ("3rd"), or a count of a fraction ("4 of 12 bolts").
+IDENTIFIER_PATTERNS = (
+    r"\b(?:" + "|".join(REPEATED_FEATURES) + r")s?\s*#?\d+",
+    r"\b\d+(?:st|nd|rd|th)\b",
+    r"\b\d+\s+of\s+\d+",
+)
+
+
+def _locates(lower: str, feature_hits: list[str]) -> bool:
+    """True if the location says where, not only which kind of part."""
+    if not feature_hits:
+        return False
+    if any(f not in REPEATED_FEATURES for f in feature_hits):
+        return True  # a single feature such as the tank cover or the nameplate
+    if _find_terms(lower, POSITION_QUALIFIERS):
+        return True
+    return any(re.search(p, lower) for p in IDENTIFIER_PATTERNS + LOCATION_PATTERNS)
+
+
 # Numbers with units, or explicit counts.
 MEASUREMENT_PATTERN = re.compile(
     r"(\d+(\.\d+)?\s?(mm|cm|m|in|inch|inches|\"|ft|psi|kpa|bar|kv|v|a|ma|"
@@ -123,9 +159,12 @@ def check_description(text: str) -> DescriptionReport:
     words = re.findall(r"\S+", clean)
 
     conditions = _find_terms(lower, CONDITION_TERMS)
-    locations = _find_terms(lower, LOCATION_TERMS) + [
-        m.group(0) for p in LOCATION_PATTERNS for m in re.finditer(p, lower)
-    ]
+    feature_hits = _find_terms(lower, LOCATION_TERMS + tuple(
+        f for f in REPEATED_FEATURES if f not in LOCATION_TERMS))
+    pattern_hits = [m.group(0) for p in LOCATION_PATTERNS for m in re.finditer(p, lower)]
+    located = bool(pattern_hits) or _locates(lower, feature_hits)
+    locations = (feature_hits + pattern_hits) if located else []
+    only_repeated = bool(feature_hits) and not located
     has_measurement = bool(MEASUREMENT_PATTERN.search(lower))
     vague = _find_terms(lower, VAGUE_TERMS)
     cause = [m.group(0) for p in CAUSE_PATTERNS for m in re.finditer(p, lower)]
@@ -145,6 +184,9 @@ def check_description(text: str) -> DescriptionReport:
         score += 25
     else:
         feedback.append(
+            "Say which one: a part a unit has many of (fin, bolt, radiator, "
+            "bushing) needs a position or number, e.g., radiator #2, third row."
+            if only_repeated else
             "Say where: the feature, side, phase, or position number."
         )
 

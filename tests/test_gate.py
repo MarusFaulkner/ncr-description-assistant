@@ -130,3 +130,44 @@ def test_every_profile_points_to_a_real_criterion():
     sections = {c.section for c in gate.load_clauses()
                 if c.doc_id == "QP-104" and c.section.startswith(("4.", "5."))}
     assert {p.section for p in gate.PROFILES} == sections
+
+
+# --- Revision 2 -----------------------------------------------------------------
+
+FIN = "Radiator fin is bent 3 inches and has a 4mm dent."
+
+
+def test_sw_ncr_004_shipping_clause_needs_stage_context():
+    g = gate.evaluate(FIN, component="Radiator")
+    assert g.citation is None
+    assert g.requirement_ref == gate.UNKNOWN_REF
+    assert g.related_guidance == "QP-104 Rev C §5.1"
+    assert any("applies only at crating, shipment, transit or receipt" in r for r in g.reasons)
+    assert not g.ready
+
+
+def test_shipping_clause_released_when_stage_is_stated():
+    g = gate.evaluate("Radiator #2 outer fin dented 4 mm, found on receipt at site",
+                      component="Radiator #2")
+    assert g.requirement_ref == "QP-104 Rev C §5.1"
+
+
+def test_sw_ncr_005_repeated_feature_is_not_a_location():
+    r = gate.check_description(FIN)
+    assert not r.has_location
+    assert any("Say which one" in f for f in r.feedback)
+    g = gate.evaluate(FIN, component="Radiator")
+    assert any("Location not stated" in x for x in g.reasons)
+
+
+def test_repeated_feature_with_position_is_a_location():
+    for text in ("Radiator #2, outer fin, third row from top, bent approximately 3 inches "
+                 "with a 4 mm dent.",
+                 "4 of 12 cover bolts loose on rear side",
+                 "Bolt 5 stripped thread",
+                 "HV bushing skirt chipped, 6 mm"):
+        assert gate.check_description(text).has_location, text
+
+
+def test_single_feature_still_counts_as_location():
+    assert gate.check_description("Tank cover paint blistered 4 places").has_location

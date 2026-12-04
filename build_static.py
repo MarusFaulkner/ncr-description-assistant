@@ -35,6 +35,9 @@ def engine_config() -> dict:
         "condition_terms": list(rules.CONDITION_TERMS),
         "location_terms": list(rules.LOCATION_TERMS),
         "location_patterns": list(rules.LOCATION_PATTERNS),
+        "repeated_features": list(rules.REPEATED_FEATURES),
+        "position_qualifiers": list(rules.POSITION_QUALIFIERS),
+        "identifier_patterns": list(rules.IDENTIFIER_PATTERNS),
         "measurement_pattern": rules.MEASUREMENT_PATTERN.pattern,
         "min_words": rules.MIN_WORDS,
         "max_words": rules.MAX_WORDS,
@@ -53,7 +56,8 @@ def engine_config() -> dict:
         "extent_patterns": [p.pattern for p in gate.EXTENT_PATTERNS],
         "test_result_patterns": [p.pattern for p in gate.TEST_RESULT_PATTERNS],
         "profiles": [{"section": p.section, "subject": list(p.subject),
-                      "conditions": list(p.conditions), "exclude": list(p.exclude)}
+                      "conditions": list(p.conditions), "exclude": list(p.exclude),
+                      "context": list(p.context)}
                      for p in gate.PROFILES],
     }
 

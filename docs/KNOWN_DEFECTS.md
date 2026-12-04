@@ -3,6 +3,10 @@
 Defects found after release, with root cause and status. Kept so that the
 tool's limits are recorded, not hidden.
 
+**Revision 2** (tag `rev2-freeze`) fixes SW-NCR-004 and SW-NCR-005. It is
+frozen before Test Set F is written; until Set F is scored, these fixes are
+unvalidated.
+
 **Change control.** Test Set E was the final planned validation round,
 scored against the implementation frozen at tag `set-e-freeze` (commit
 d4c5035). Defects still open below are **deferred**: the matching logic is
@@ -14,8 +18,9 @@ independently written test set.
 |---|---|---|---|---|
 | SW-NCR-002 | Leak rate not counted as a measurement | Marcus Faulkner, manual inspector testing | Minor | **Closed**: fixed in 61da5f6, regression test |
 | SW-NCR-003 | Coating requirement cited for porcelain damage | Marcus Faulkner, manual inspector testing | Major | **Closed**: component-aware citations (d4c5035), regression test |
-| SW-NCR-004 | Shipping-damage requirement released without shipping context | Marcus Faulkner, manual inspector testing | Major | **Open, deferred** |
-| SW-NCR-005 | Component feature accepted as a defect location | Marcus Faulkner, manual inspector testing | Major | **Open, deferred** |
+| SW-NCR-004 | Shipping-damage requirement released without shipping context | Marcus Faulkner, manual inspector testing | Major | **Fixed in Revision 2, pending validation (Test Set F)** |
+| SW-NCR-005 | Component feature accepted as a defect location | Marcus Faulkner, manual inspector testing | Major | **Fixed in Revision 2, pending validation (Test Set F)** |
+| SW-NCR-006 | "Actionable" label shown when the location is missing | Found while verifying the SW-NCR-005 fix | Minor | **Open, deferred** |
 
 Severity: **Major** = wrong requirement released or wrong readiness decision
 (can mislead a disposition). **Minor** = wrong score with the correct gate
@@ -57,7 +62,7 @@ as keyword match share, not confidence.
 | Expected | Unknown — needs review |
 | Why | §5.1 is in Shipping Preparation and applies to handling damage found before crating and on receipt; the NCR states no shipping stage. §4.6 Dimensions cannot be confirmed either: no dimensional requirement or tolerance is stated |
 | Suspected root cause | The §5.1 profile matches any component with "bent" or "dent" and does not check inspection-stage context (crating, shipment, transit, receipt) |
-| Planned correction | Require stage context for §5 clauses; otherwise hold, with related guidance |
+| Corrective action (Revision 2) | §5.1 and §5.3 profiles require stage context (crating, shipment, transit, receipt, pallet/packaging); otherwise held, with §5.1 as related guidance. Regression tests `test_sw_ncr_004_shipping_clause_needs_stage_context`, `test_shipping_clause_released_when_stage_is_stated` |
 | Evidence | ![SW-NCR-004 and SW-NCR-005](defects/SW-NCR-004-005_radiator-fin.png) |
 
 ## SW-NCR-005: Component feature accepted as a defect location (open, deferred)
@@ -70,5 +75,15 @@ as keyword match share, not confidence.
 | Impact | Incorrect 100/100 actionability score; a description that would be returned under QP-101 §4.2 is shown as complete |
 | Suspected root cause | Location check accepts a part or feature word as a location; it does not require an identifier (number, row, side, position) |
 | Example of sufficient detail (fictional) | "Radiator #2, outer fin, third row from top, bent approximately 3 inches with a 4 mm dent." This shows location detail only; it does not confirm which acceptance criterion applies |
-| Planned correction | Require a position identifier when the location is a repeated feature (fin, bolt, tube, skirt) |
+| Corrective action (Revision 2) | A part a unit has many of (fin, bolt, stud, nut, screw, washer, tube, skirt, radiator, bushing, terminal) counts as a location only with a position qualifier or identifier (side, row, HV/LV, "#2", "4 of 12"). Regression tests `test_sw_ncr_005_repeated_feature_is_not_a_location`, `test_repeated_feature_with_position_is_a_location` |
 | Evidence | Same screenshot as SW-NCR-004 |
+
+## SW-NCR-006: "Actionable" label shown when the location is missing (open, deferred)
+
+| Field | Finding |
+|---|---|
+| Input | Component: Radiator. Description: "Radiator fin is bent 3 inches and has a 4mm dent." (after Revision 2) |
+| Actual | Location: No, release gate holds the NCR, but the score reads "Actionable: 75/100" |
+| Expected | A description missing a required QP-101 §4 element should not be labeled Actionable |
+| Root cause | The original 0–100 score labels 75 and above "Actionable"; condition + measurement + length reach 75 without a location |
+| Why deferred | Changing the grade bands changes the original description scorer and its published held-out results; it belongs in a separate revision with its own evaluation. The release gate decision is correct. |

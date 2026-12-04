@@ -123,12 +123,13 @@ four defects. Full records, root causes and screenshots:
 |---|---|---|
 | SW-NCR-002 | "approx 1 drop per 10 min" scored 75/100, measurement = No, though QP-101 §4.4 accepts a rate | Closed: rates recognized; regression test |
 | SW-NCR-003 | "Scratches on porcelain" (HV bushing) cited §4.1 Coating and paint | Closed: component-aware citations (below); regression test |
-| SW-NCR-004 | Bent, dented radiator fin released as §5.1 Shipping Preparation with no shipping context | **Open, deferred** (Major) |
-| SW-NCR-005 | "Radiator fin" accepted as a location, giving 100/100 | **Open, deferred** (Major) |
+| SW-NCR-004 | Bent, dented radiator fin released as §5.1 Shipping Preparation with no shipping context | Fixed in Revision 2; validation pending (Set F) |
+| SW-NCR-005 | "Radiator fin" accepted as a location, giving 100/100 | Fixed in Revision 2; validation pending (Set F) |
+| SW-NCR-006 | Score label "Actionable" shown when location is missing | Open, deferred (Minor) |
 
-SW-NCR-004 and -005 were found after the final validation round. They are
-deferred so that the published code remains the version Test Set E measured;
-corrections go into the next revision with a fresh test set.
+SW-NCR-004 and -005 were found after the final validation round. Revision 2
+(tag `rev2-freeze`) fixes them and is frozen before a fresh Test Set F is
+written; the Set E results above describe the code as it was at `set-e-freeze`.
 
 The first fix for SW-NCR-003 was a narrow exception. On Test Set D (built to
 probe component-vs-defect conflicts) it cut wrong releases only from 5/20 to
@@ -200,7 +201,7 @@ use ("fins pushed inward"). Matching by meaning is the next step to measure.
 ```bash
 pip install -r requirements.txt
 python app.py                                         # UI at http://localhost:7860
-python -m pytest -q                                   # 43 tests, incl. Python/JS parity (needs Node)
+python -m pytest -q                                   # 48 tests, incl. Python/JS parity (needs Node)
 python evaluate_citations.py data/qp104_test_set_c.csv  # citation + gate results
 python evaluate.py                                    # tuning set
 python evaluate.py --data data/holdout_ncr_descriptions.csv   # honest number

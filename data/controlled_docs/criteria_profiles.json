@@ -4,106 +4,406 @@
     "Each profile restates what its clause governs (subject), the conditions it lists, and materials it does not apply to.",
     "A criterion may be cited only when its subject appears in the component or description, one of its conditions appears in the description, and no excluded material appears.",
     "Terms are lower-case regular expressions matched at a word start; add \\b to require a whole word.",
-    "Maintain this file with QP-104: when a clause changes, update its profile and the 'source' note."
+    "Maintain this file with QP-104: when a clause changes, update its profile and the 'source' note.",
+    "Optional 'context': at least one term must appear in the component or description. Used for §5 clauses, which apply only at a stage (crating, shipment, transit, receipt) (SW-NCR-004)."
   ],
   "profiles": [
     {
       "section": "4.1",
       "source": "§4.1 Coating and paint: continuous coating; no bare metal, blisters, peeling, runs, sags; DFT minimum; scratches exposing primer or bare metal.",
-      "subject": ["paint", "coat", "primer", "topcoat", "finish", "dft\\b", "film thickness", "rust", "corros"],
-      "conditions": ["bare metal", "blister", "peel", "flak", "runs?\\b", "sags?\\b", "scratch", "chip", "rust", "corros", "discolor", "overspray", "thin\\b", "below", "exposed?", "showing through", "issue"],
-      "exclude": ["porcelain", "composite", "paper\\b", "gasket", "rubber"]
+      "subject": [
+        "paint",
+        "coat",
+        "primer",
+        "topcoat",
+        "finish",
+        "dft\\b",
+        "film thickness",
+        "rust",
+        "corros"
+      ],
+      "conditions": [
+        "bare metal",
+        "blister",
+        "peel",
+        "flak",
+        "runs?\\b",
+        "sags?\\b",
+        "scratch",
+        "chip",
+        "rust",
+        "corros",
+        "discolor",
+        "overspray",
+        "thin\\b",
+        "below",
+        "exposed?",
+        "showing through",
+        "issue"
+      ],
+      "exclude": [
+        "porcelain",
+        "composite",
+        "paper\\b",
+        "gasket",
+        "rubber"
+      ]
     },
     {
       "section": "4.2",
       "source": "§4.2 Oil leaks: no leak, weep, or seep at any gasketed joint, weld, valve, fitting, or bushing; oil film or staining that returns after wiping.",
-      "subject": ["oil", "gasket", "joint", "weld", "valve", "fitting", "bushing", "flange", "connection", "drain", "plug", "cover", "radiator", "pipe", "tank"],
-      "conditions": ["leak", "weep", "seep", "drip", "oil film", "film returns", "stain", "wet area", "wet\\b"],
-      "exclude": ["sample", "laborator"]
+      "subject": [
+        "oil",
+        "gasket",
+        "joint",
+        "weld",
+        "valve",
+        "fitting",
+        "bushing",
+        "flange",
+        "connection",
+        "drain",
+        "plug",
+        "cover",
+        "radiator",
+        "pipe",
+        "tank"
+      ],
+      "conditions": [
+        "leak",
+        "weep",
+        "seep",
+        "drip",
+        "oil film",
+        "film returns",
+        "stain",
+        "wet area",
+        "wet\\b"
+      ],
+      "exclude": [
+        "sample",
+        "laborator"
+      ]
     },
     {
       "section": "4.3",
       "source": "§4.3 Gaskets and seals: fully seated; not pinched, cut, or extruded beyond the flange edge; material and size per drawing.",
-      "subject": ["gasket", "seal", "o-ring"],
-      "conditions": ["pinch", "cut\\b", "extrud", "not seated", "unseated", "not fully seated", "beyond", "sticking out", "protrud", "does not match", "wrong material", "material", "torn", "split"],
+      "subject": [
+        "gasket",
+        "seal",
+        "o-ring"
+      ],
+      "conditions": [
+        "pinch",
+        "cut\\b",
+        "extrud",
+        "not seated",
+        "unseated",
+        "not fully seated",
+        "beyond",
+        "sticking out",
+        "protrud",
+        "does not match",
+        "wrong material",
+        "material",
+        "torn",
+        "split"
+      ],
       "exclude": []
     },
     {
       "section": "4.4",
       "source": "§4.4 Fasteners and torque: all bolts present, specified grade, torque-verification mark; loose, missing, stripped, or unmarked fasteners rejectable.",
-      "subject": ["bolt", "nut\\b", "nuts\\b", "washer", "stud", "screw", "fastener"],
-      "conditions": ["loose", "missing", "stripped", "unmarked", "no torque", "torque", "grade", "not installed"],
+      "subject": [
+        "bolt",
+        "nut\\b",
+        "nuts\\b",
+        "washer",
+        "stud",
+        "screw",
+        "fastener"
+      ],
+      "conditions": [
+        "loose",
+        "missing",
+        "stripped",
+        "unmarked",
+        "no torque",
+        "torque",
+        "grade",
+        "not installed"
+      ],
       "exclude": []
     },
     {
       "section": "4.5",
       "source": "§4.5 Welds: no cracks, lack of fusion, or surface porosity; undercut and spatter within the welding code.",
-      "subject": ["weld", "seam"],
-      "conditions": ["crack", "porosity", "pores?\\b", "undercut", "spatter", "fusion"],
+      "subject": [
+        "weld",
+        "seam"
+      ],
+      "conditions": [
+        "crack",
+        "porosity",
+        "pores?\\b",
+        "undercut",
+        "spatter",
+        "fusion"
+      ],
       "exclude": []
     },
     {
       "section": "4.6",
       "source": "§4.6 Dimensions: features within the drawing tolerance; record measured value, nominal, and tolerance.",
-      "subject": [".*"],
-      "conditions": ["tolerance", "out of tolerance", "oot\\b", "undersize", "oversize", "gap\\b", "spacing", "misalign", "alignment", "flatness", "warp", "diameter", "height", "dimension", "distance", "does not sit flat", "not flat", "clearance", "pushed inward"],
+      "subject": [
+        ".*"
+      ],
+      "conditions": [
+        "tolerance",
+        "out of tolerance",
+        "oot\\b",
+        "undersize",
+        "oversize",
+        "gap\\b",
+        "spacing",
+        "misalign",
+        "alignment",
+        "flatness",
+        "warp",
+        "diameter",
+        "height",
+        "dimension",
+        "distance",
+        "does not sit flat",
+        "not flat",
+        "clearance",
+        "pushed inward"
+      ],
       "exclude": []
     },
     {
       "section": "4.7",
       "source": "§4.7 Bushings and terminals: porcelain or composite bushings free of chips, cracks, or contamination on the creepage surface; terminals clean, undamaged, correctly torqued.",
-      "subject": ["bushing", "porcelain", "composite", "creepage"],
-      "conditions": ["chip", "crack", "contamin", "dirt", "deposit", "debris", "gouge", "damaged", "not clean"],
+      "subject": [
+        "bushing",
+        "porcelain",
+        "composite",
+        "creepage"
+      ],
+      "conditions": [
+        "chip",
+        "crack",
+        "contamin",
+        "dirt",
+        "deposit",
+        "debris",
+        "gouge",
+        "damaged",
+        "not clean"
+      ],
       "exclude": []
     },
     {
       "section": "4.8",
       "source": "§4.8 Wiring: control wiring routed, supported, and labeled per the wiring diagram; damaged insulation and loose terminations rejectable.",
-      "subject": ["wiring", "wires?\\b", "cable", "conductor", "termination", "terminal block", "control"],
-      "conditions": ["insulation", "split", "exposed", "strands", "loose", "unsupported", "routed", "routing", "label", "landed", "instead of", "does not match", "abra", "rubbed"],
-      "exclude": ["paper\\b", "internal lead"]
+      "subject": [
+        "wiring",
+        "wires?\\b",
+        "cable",
+        "conductor",
+        "termination",
+        "terminal block",
+        "control"
+      ],
+      "conditions": [
+        "insulation",
+        "split",
+        "exposed",
+        "strands",
+        "loose",
+        "unsupported",
+        "routed",
+        "routing",
+        "label",
+        "landed",
+        "instead of",
+        "does not match",
+        "abra",
+        "rubbed"
+      ],
+      "exclude": [
+        "paper\\b",
+        "internal lead"
+      ]
     },
     {
       "section": "4.9",
       "source": "§4.9 Nameplates and labels: present, legible, securely attached, matching serial number and ratings; missing or mismatched tags rejectable.",
-      "subject": ["nameplate", "label", "tag\\b", "tags\\b", "plate\\b"],
-      "conditions": ["missing", "illegible", "worn", "does not match", "differs", "mismatch", "wrong", "loose", "not attached"],
+      "subject": [
+        "nameplate",
+        "label",
+        "tag\\b",
+        "tags\\b",
+        "plate\\b"
+      ],
+      "conditions": [
+        "missing",
+        "illegible",
+        "worn",
+        "does not match",
+        "differs",
+        "mismatch",
+        "wrong",
+        "loose",
+        "not attached"
+      ],
       "exclude": []
     },
     {
       "section": "4.10",
       "source": "§4.10 Cleanliness and contamination: internal surfaces and oil-wetted areas free of debris, moisture, and foreign material.",
-      "subject": ["internal", "inside", "interior", "oil-wetted", "tank", "cabinet", "cavity", "bottom", "active part", "core", "coil"],
-      "conditions": ["debris", "dirt", "moisture", "water", "condensation", "foreign", "particle", "fragment", "contamin", "metal pieces", "pieces of metal", "loose washer", "loose insulation", "found"],
-      "exclude": ["sample", "porcelain", "creepage"]
+      "subject": [
+        "internal",
+        "inside",
+        "interior",
+        "oil-wetted",
+        "tank",
+        "cabinet",
+        "cavity",
+        "bottom",
+        "active part",
+        "core",
+        "coil"
+      ],
+      "conditions": [
+        "debris",
+        "dirt",
+        "moisture",
+        "water",
+        "condensation",
+        "foreign",
+        "particle",
+        "fragment",
+        "contamin",
+        "metal pieces",
+        "pieces of metal",
+        "loose washer",
+        "loose insulation",
+        "found"
+      ],
+      "exclude": [
+        "sample",
+        "porcelain",
+        "creepage"
+      ]
     },
     {
       "section": "4.11",
       "source": "§4.11 Completeness: all components on the bill of material present and correct; shortages and substitutions rejectable.",
-      "subject": [".*"],
-      "conditions": ["missing", "not installed", "shortage", "short\\b", "substitut", "wrong part", "incorrect part", "not on any"],
+      "subject": [
+        ".*"
+      ],
+      "conditions": [
+        "missing",
+        "not installed",
+        "shortage",
+        "short\\b",
+        "substitut",
+        "wrong part",
+        "incorrect part",
+        "not on any"
+      ],
       "exclude": []
     },
     {
       "section": "5.1",
       "source": "§5.1 Handling damage: dents, bent fittings, impact marks before crating and on receipt.",
-      "subject": [".*"],
-      "conditions": ["dent", "bent\\b", "impact", "crushed", "dropped", "forklift", "damaged packaging", "crate"],
-      "exclude": []
+      "subject": [
+        ".*"
+      ],
+      "conditions": [
+        "dent",
+        "bent\\b",
+        "impact",
+        "crushed",
+        "dropped",
+        "forklift",
+        "damaged packaging",
+        "crate"
+      ],
+      "exclude": [],
+      "context": [
+        "crat",
+        "shipping",
+        "shipment",
+        "ship\\b",
+        "shipped",
+        "transit",
+        "receipt",
+        "received",
+        "receiving",
+        "on arrival",
+        "delivery",
+        "unload",
+        "loading",
+        "before shipment",
+        "pre-ship",
+        "pallet",
+        "packag",
+        "skid\\b"
+      ]
     },
     {
       "section": "5.2",
       "source": "§5.2 Impact recorders installed and armed before shipment when required by the order.",
-      "subject": ["impact recorder", "recorder"],
-      "conditions": ["not installed", "missing", "not armed", "unarmed"],
+      "subject": [
+        "impact recorder",
+        "recorder"
+      ],
+      "conditions": [
+        "not installed",
+        "missing",
+        "not armed",
+        "unarmed"
+      ],
       "exclude": []
     },
     {
       "section": "5.3",
       "source": "§5.3 Openings sealed and the unit protected from moisture for transit.",
-      "subject": ["opening", "transit", "shipping", "shipment"],
-      "conditions": ["unsealed", "not sealed", "left open", "open\\b"],
-      "exclude": []
+      "subject": [
+        "opening",
+        "transit",
+        "shipping",
+        "shipment"
+      ],
+      "conditions": [
+        "unsealed",
+        "not sealed",
+        "left open",
+        "open\\b"
+      ],
+      "exclude": [],
+      "context": [
+        "crat",
+        "shipping",
+        "shipment",
+        "ship\\b",
+        "shipped",
+        "transit",
+        "receipt",
+        "received",
+        "receiving",
+        "on arrival",
+        "delivery",
+        "unload",
+        "loading",
+        "before shipment",
+        "pre-ship",
+        "pallet",
+        "packag",
+        "skid\\b"
+      ]
     }
   ]
 }
