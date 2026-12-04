@@ -115,12 +115,20 @@ What the runs taught:
 
 ### Defects found in user testing, and the redesign
 
-Inspector testing of the live page found two defects:
+Manual testing of the live page by a quality inspector (Marcus Faulkner) found
+four defects. Full records, root causes and screenshots:
+[docs/KNOWN_DEFECTS.md](docs/KNOWN_DEFECTS.md).
 
-| ID | Defect | Fix |
+| ID | Defect | Status |
 |---|---|---|
-| SW-NCR-002 | "approx 1 drop per 10 min" scored 75/100, measurement = No, though QP-101 §4.4 accepts a rate | Rates recognized; regression test |
-| SW-NCR-003 | "Scratches on porcelain" (HV bushing) cited §4.1 Coating and paint | Component-aware citations (below); regression test |
+| SW-NCR-002 | "approx 1 drop per 10 min" scored 75/100, measurement = No, though QP-101 §4.4 accepts a rate | Closed: rates recognized; regression test |
+| SW-NCR-003 | "Scratches on porcelain" (HV bushing) cited §4.1 Coating and paint | Closed: component-aware citations (below); regression test |
+| SW-NCR-004 | Bent, dented radiator fin released as §5.1 Shipping Preparation with no shipping context | **Open, deferred** (Major) |
+| SW-NCR-005 | "Radiator fin" accepted as a location, giving 100/100 | **Open, deferred** (Major) |
+
+SW-NCR-004 and -005 were found after the final validation round. They are
+deferred so that the published code remains the version Test Set E measured;
+corrections go into the next revision with a fresh test set.
 
 The first fix for SW-NCR-003 was a narrow exception. On Test Set D (built to
 probe component-vs-defect conflicts) it cut wrong releases only from 5/20 to
@@ -177,8 +185,9 @@ in 80 cases on Sets A–D) against 4 in 20 on Set E is a measured overfitting ga
 **Conclusion.** Structured profiles made citation logic explainable and
 maintainable (behavior lives in one data file traceable to each clause) but
 not more accurate: word matching still fails on synonyms, negation and words
-with two meanings. Releasing a wrong requirement 4 times in 20 means this tool
-must not cite without inspector review in any real use. Set E was the final
+with two meanings. Releasing a wrong requirement 4 times in 20, plus the open
+defects SW-NCR-004 and -005, means this tool must not cite or score without
+inspector review in any real use. Set E was the final
 planned round; no changes were made after scoring. Matching by meaning, not
 words, is the next thing to evaluate.
 
