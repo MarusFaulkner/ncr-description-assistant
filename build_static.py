@@ -19,7 +19,9 @@ import html
 import json
 from pathlib import Path
 
-from ncr_assistant import classifier, rules
+from dataclasses import asdict
+
+from ncr_assistant import classifier, gate, retrieval, rules
 
 ROOT = Path(__file__).parent
 OUT = ROOT / "space"
@@ -37,15 +39,44 @@ def engine_config() -> dict:
         "min_words": rules.MIN_WORDS,
         "max_words": rules.MAX_WORDS,
         "categories": {k: list(v) for k, v in classifier.CATEGORIES.items()},
+        # Controlled documents, pre-parsed by Python so the page never parses Markdown.
+        "clauses": [asdict(c) for c in retrieval.load_clauses()],
+        "stopwords": sorted(retrieval.STOPWORDS),
+        "domain_stopwords": sorted(retrieval.DOMAIN_STOPWORDS),
+        "min_score": retrieval.MIN_SCORE,
+        "criteria_doc": retrieval.CRITERIA_DOC,
+        "criteria_sections": list(retrieval.CRITERIA_SECTIONS),
+        "code_doc": retrieval.CODE_DOC,
+        "code_section": retrieval.CODE_SECTION,
+        "category_codes": {k: [c, t] for k, (c, t) in gate.CATEGORY_CODES.items()},
+        "unknown_ref": gate.UNKNOWN_REF,
+        "extent_patterns": [p.pattern for p in gate.EXTENT_PATTERNS],
+        "test_result_patterns": [p.pattern for p in gate.TEST_RESULT_PATTERNS],
     }
 
 
-def load_examples(n: int = 8) -> list[str]:
+# Examples shown on the page: tuning-set descriptions only (never a
+# validation or test set), each paired with a component so the gate can run.
+EXAMPLES = [
+    ("HV bushing #2", "Oil weep at HV bushing #2 flange gasket, approx 1 drop per 10 min"),
+    ("Gasket", "leak probably from bad gasket"),
+    ("Tank front panel", "Tank front panel paint blistered, 4 places, each approx 10 mm"),
+    ("Phase A HV winding", "Insulation resistance reads 40 Mohm, phase A HV to ground, spec min 500 Mohm"),
+    ("Cover bolts", "4 of 12 cover bolts loose on rear side, below 30 ft-lb check torque"),
+    ("Cover flange", "Cover flange flatness 3.5 mm over 1 m span on rear edge"),
+    ("Nameplate", "Nameplate serial illegible, last 3 digits worn off"),
+    ("Main tank", "tank dirty"),
+]
+
+
+def load_examples() -> list[dict]:
+    """Return the page examples, checking each one really is tuning data."""
     with (ROOT / "data" / "synthetic_ncr_descriptions.csv").open(encoding="utf-8") as f:
-        rows = list(csv.DictReader(f))
-    good = [r["description"] for r in rows if r["quality"] == "good"]
-    poor = [r["description"] for r in rows if r["quality"] == "poor"]
-    return [t for pair in zip(poor, good) for t in pair][:n]
+        tuning = {r["description"] for r in csv.DictReader(f)}
+    for _, desc in EXAMPLES:
+        if desc not in tuning:
+            raise ValueError(f"example is not from the tuning set: {desc!r}")
+    return [{"component": c, "description": d} for c, d in EXAMPLES]
 
 
 PAGE = """<!doctype html>
@@ -59,13 +90,15 @@ PAGE = """<!doctype html>
 :root {
   --bg: #f6f7f9; --card: #ffffff; --text: #16191f; --muted: #5b6472;
   --border: #dde1e7; --accent: #2f4fb5; --accent-text: #ffffff;
-  --good: #1d7a46; --warn: #a15c00; --bad: #b3261e; --bar: #e6e9f0;
+  --good: #1d7a46; --good-bg: #e7f4ec; --warn: #8f5100; --warn-bg: #fdf1df;
+  --bad: #b3261e; --bar: #e6e9f0; --quote: #f0f2f7;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #0f1115; --card: #181b22; --text: #e8eaf0; --muted: #9aa3b2;
     --border: #2a2f3a; --accent: #7b93f0; --accent-text: #0f1115;
-    --good: #5cc98a; --warn: #f0b35a; --bad: #f2827a; --bar: #2a2f3a;
+    --good: #5cc98a; --good-bg: #16281e; --warn: #f0b35a; --warn-bg: #2e2312;
+    --bad: #f2827a; --bar: #2a2f3a; --quote: #20242d;
   }
 }
 * { box-sizing: border-box; }
@@ -73,101 +106,186 @@ body { margin: 0; background: var(--bg); color: var(--text);
   font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 main { max-width: 1040px; margin: 0 auto; padding: 32px 16px 48px; }
 h1 { font-size: 1.6rem; margin: 0 0 6px; }
-.lede { color: var(--muted); margin: 0 0 24px; max-width: 70ch; }
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.lede { color: var(--muted); margin: 0 0 24px; max-width: 72ch; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
 @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
 /* Grid items default to min-width:auto, so long nowrap chips would widen the
    column past the screen. min-width:0 lets them shrink and ellipsize. */
 .grid > * { min-width: 0; }
 .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
-label { font-weight: 600; display: block; margin-bottom: 8px; }
-textarea { width: 100%; min-height: 96px; resize: vertical; padding: 10px; font: inherit;
-  color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; }
-textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-button.primary { margin-top: 12px; width: 100%; padding: 11px; font: inherit; font-weight: 600;
+label { font-weight: 600; display: block; margin: 0 0 6px; }
+.field { margin-bottom: 14px; }
+.hint { font-weight: 400; color: var(--muted); font-size: .85rem; }
+input, textarea { width: 100%; padding: 10px; font: inherit; color: var(--text); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 8px; }
+textarea { min-height: 96px; resize: vertical; }
+input:focus, textarea:focus, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button.primary { width: 100%; padding: 11px; font: inherit; font-weight: 600;
   border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-text); cursor: pointer; }
 .examples { margin-top: 18px; }
-.examples h2, .card h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em;
-  color: var(--muted); margin: 0 0 8px; }
+h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 18px 0 8px; }
+.examples h2 { margin-top: 0; }
 .chip { display: inline-block; margin: 0 6px 6px 0; padding: 5px 10px; font: inherit; font-size: .85rem;
   color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 999px; cursor: pointer;
   max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chip:hover { border-color: var(--accent); }
-.grade { font-size: 1.4rem; font-weight: 700; margin: 0 0 12px; }
+.status { border-radius: 8px; padding: 12px 14px; font-weight: 700; font-size: 1.15rem; margin: 0 0 6px; }
+.status.ready { background: var(--good-bg); color: var(--good); }
+.status.review { background: var(--warn-bg); color: var(--warn); }
+.reasons { margin: 8px 0 0; padding-left: 20px; } .reasons li { margin-bottom: 6px; }
+.ref { font-weight: 700; font-size: 1.05rem; margin: 0; }
+.ref a { color: var(--accent); }
+.ref-meta { color: var(--muted); font-size: .9rem; margin: 2px 0 8px; }
+blockquote { margin: 0; padding: 10px 12px; background: var(--quote); border-left: 3px solid var(--accent);
+  border-radius: 0 6px 6px 0; font-size: .92rem; }
+.unknown { color: var(--warn); font-weight: 700; margin: 0; }
+.grade { font-weight: 700; margin: 0 0 8px; }
 .grade.Actionable { color: var(--good); } .grade.Needs { color: var(--warn); } .grade.Rewrite { color: var(--bad); }
-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
-td { padding: 7px 4px; border-bottom: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+td { padding: 6px 4px; border-bottom: 1px solid var(--border); font-size: .95rem; }
 td:last-child { text-align: right; font-weight: 600; }
 .yes { color: var(--good); } .no { color: var(--muted); } .flag { color: var(--bad); }
-ul { margin: 0 0 16px; padding-left: 20px; } li { margin-bottom: 4px; }
 .cat { margin-bottom: 8px; } .cat-row { display: flex; justify-content: space-between; font-size: .9rem; }
 .bar { height: 8px; background: var(--bar); border-radius: 4px; overflow: hidden; margin-top: 3px; }
 .bar span { display: block; height: 100%; background: var(--accent); }
 .placeholder { color: var(--muted); }
+details.doc { margin-bottom: 10px; }
+details.doc summary { cursor: pointer; font-weight: 600; }
+.banner { color: var(--warn); font-size: .85rem; margin: 8px 0; }
+.clause { margin: 6px 0; padding: 4px 6px; border-radius: 4px; font-size: .92rem; scroll-margin-top: 16px; }
+.clause b { margin-right: 6px; }
+.clause:target { background: var(--warn-bg); }
+.docs { margin-top: 20px; }
 footer { margin-top: 28px; color: var(--muted); font-size: .85rem; }
 </style>
 </head>
 <body>
 <main>
   <h1>NCR Description Assistant</h1>
-  <p class="lede">Write what you <strong>observed</strong> (what, where, how much) and leave root cause to the
-    investigation. Paste a defect description to score it. Runs entirely in your browser; nothing you type is sent anywhere.</p>
+  <p class="lede">Checks a nonconformance report before it is submitted: is the description
+    observation-only and complete, and which acceptance criterion does it violate? Every citation
+    comes from a controlled document and is released only when the defect code and the cited
+    clause agree; anything else goes to inspector review. Runs entirely in your browser; nothing you type is sent anywhere.</p>
   <div class="grid">
     <section class="card">
-      <label for="desc">Defect description</label>
-      <textarea id="desc" placeholder="e.g., Oil weep at HV bushing #2 flange gasket"></textarea>
-      <button class="primary" id="go">Check description</button>
+      <div class="field">
+        <label for="comp">Component</label>
+        <input id="comp" placeholder="e.g., HV bushing #2" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="desc">Defect description</label>
+        <textarea id="desc" placeholder="What, where, how much. e.g., Oil weep at HV bushing #2 flange gasket, approx 1 drop per 10 min"></textarea>
+      </div>
+      <div class="field">
+        <label for="ref">Requirement reference <span class="hint">(optional; leave blank to have one suggested)</span></label>
+        <input id="ref" placeholder="e.g., QP-104 §4.2" autocomplete="off">
+      </div>
+      <button class="primary" id="go">Check NCR</button>
       <div class="examples"><h2>Examples</h2><div id="chips"></div></div>
     </section>
     <section class="card" id="result" aria-live="polite">
       <p class="placeholder">Results appear here.</p>
     </section>
   </div>
-  <footer>All examples are synthetic. Keyword-based category suggestion; see the project README for measured accuracy.
-    Built by Marcus Faulkner, Quality Inspector.</footer>
+  <section class="card docs" aria-labelledby="docs-h">
+    <h2 id="docs-h" style="margin-top:0">Controlled documents</h2>
+    <p class="banner">Fictional documents written for this demonstration. Not the procedures of any real company.</p>
+    <div id="docs"></div>
+  </section>
+  <footer>All examples and documents are synthetic. Keyword-based retrieval and classification; see the
+    project README for measured results on three frozen test sets. Built by Marcus Faulkner, Quality Inspector.</footer>
 </main>
 <script>
 __ENGINE__
-const ENGINE = makeEngine(__CONFIG__);
+const CFG = __CONFIG__;
+const ENGINE = makeEngine(CFG);
 const EXAMPLES = __EXAMPLES__;
 
 const $ = (id) => document.getElementById(id);
-const escHtml = (s) => s.replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const escHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const anchor = (c) => `${c.doc_id}-${c.section}`.replace(/[^A-Za-z0-9-]/g, "-");
 
-function render(text) {
+function renderDocs() {
+  const byDoc = new Map();
+  for (const c of CFG.clauses) {
+    if (!byDoc.has(c.doc_id)) byDoc.set(c.doc_id, []);
+    byDoc.get(c.doc_id).push(c);
+  }
+  $("docs").innerHTML = [...byDoc.values()].map((cs) => {
+    const d = cs[0];
+    return `<details class="doc" id="doc-${escHtml(d.doc_id)}"><summary>${escHtml(d.doc_id)} Rev ${escHtml(d.revision)}: ${escHtml(d.doc_title)}</summary>
+      ${cs.map((c) => `<p class="clause" id="${anchor(c)}"><b>§${escHtml(c.section)}</b>${escHtml(c.text)}</p>`).join("")}</details>`;
+  }).join("");
+}
+
+function openClause(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.closest("details").open = true;
+  location.hash = id;
+  el.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function render() {
   const out = $("result");
-  if (!text.trim()) { out.innerHTML = '<p class="placeholder">Enter a defect description.</p>'; return; }
-  const r = ENGINE.checkDescription(text);
-  const cats = ENGINE.keywordClassify(text);
+  const desc = $("desc").value, comp = $("comp").value, ref = $("ref").value;
+  if (!desc.trim()) { out.innerHTML = '<p class="placeholder">Enter a defect description.</p>'; return; }
+  const g = ENGINE.evaluate(desc, comp, ref);
+  const r = g.report;
+  const ready = g.status === "Ready to submit";
   const mark = (ok) => ok ? '<span class="yes">Yes</span>' : '<span class="no">No</span>';
   const cause = r.cause_speculation.length
     ? `<span class="flag">${escHtml(r.cause_speculation.join(", "))}</span>` : '<span class="yes">None</span>';
+
+  let refHtml;
+  if (g.citation) {
+    const c = g.citation.clause;
+    refHtml = `<p class="ref"><a href="#${anchor(c)}" data-open="${anchor(c)}">${escHtml(g.requirement_ref)}</a></p>
+      <p class="ref-meta">${escHtml(c.doc_title)}: ${escHtml(c.title)}${g.citation.via_code ? ` · matched through defect code ${escHtml(g.citation.via_code)}` : ""}</p>
+      <blockquote>${escHtml(c.text)}</blockquote>`;
+  } else if (g.requirement_ref !== CFG.unknown_ref) {
+    const sec = g.requirement_ref.split("§")[1];
+    const c = CFG.clauses.find((x) => x.doc_id === "QP-104" && x.section === sec);
+    refHtml = `<p class="ref"><a href="#${anchor(c)}" data-open="${anchor(c)}">${escHtml(g.requirement_ref)}</a></p>
+      <p class="ref-meta">Entered by the inspector · ${escHtml(c.title)}</p><blockquote>${escHtml(c.text)}</blockquote>`;
+  } else {
+    refHtml = `<p class="unknown">${escHtml(CFG.unknown_ref)}</p>
+      <p class="ref-meta">No controlled source was released. An inspector must identify the requirement (QP-101 §7.2).</p>`;
+  }
+
+  const cats = ENGINE.keywordClassify(desc);
   const catHtml = cats.length
-    ? cats.map(([c, p]) => `<div class="cat"><div class="cat-row"><span>${escHtml(c)}</span><span>${Math.round(p * 100)}%</span></div>
+    ? cats.map(([c, p]) => `<div class="cat"><div class="cat-row"><span>${escHtml(c)}${CFG.category_codes[c] ? ` (${CFG.category_codes[c][0]})` : ""}</span><span>${Math.round(p * 100)}%</span></div>
         <div class="bar"><span style="width:${p * 100}%"></span></div></div>`).join("")
-    : '<p class="placeholder">No category keywords matched.</p>';
+    : '<p class="placeholder">No defect-code keywords matched.</p>';
+
   out.innerHTML = `
+    <p class="status ${ready ? "ready" : "review"}">${ready ? "✓ Ready to submit" : "⚠ Needs inspector review"}</p>
+    ${g.reasons.length ? `<ul class="reasons">${g.reasons.map((x) => `<li>${escHtml(x)}</li>`).join("")}</ul>` : ""}
+    <h2>Requirement reference</h2>${refHtml}
+    <h2>Defect code</h2>${catHtml}
+    <h2>Description check</h2>
     <p class="grade ${r.grade.split(" ")[0]}">${r.grade}: ${r.score}/100</p>
     <table>
       <tr><td>Observable condition</td><td>${mark(r.has_condition)}</td></tr>
       <tr><td>Location</td><td>${mark(r.has_location)}</td></tr>
-      <tr><td>Quantity / measurement</td><td>${mark(r.has_measurement)}</td></tr>
+      <tr><td>Measured value with units</td><td>${mark(r.has_measurement)}</td></tr>
       <tr><td>Cause speculation</td><td>${cause}</td></tr>
-    </table>
-    <h2>Feedback</h2>
-    <ul>${r.feedback.map((f) => `<li>${escHtml(f)}</li>`).join("")}</ul>
-    <h2>Suggested category</h2>${catHtml}`;
+    </table>`;
+  for (const a of out.querySelectorAll("a[data-open]"))
+    a.onclick = (e) => { e.preventDefault(); openClause(a.dataset.open); };
 }
 
 for (const ex of EXAMPLES) {
   const b = document.createElement("button");
-  b.className = "chip"; b.textContent = ex; b.title = ex;
-  b.onclick = () => { $("desc").value = ex; render(ex); };
+  b.className = "chip"; b.textContent = ex.description; b.title = ex.description;
+  b.onclick = () => { $("comp").value = ex.component; $("desc").value = ex.description; $("ref").value = ""; render(); };
   $("chips").appendChild(b);
 }
-$("go").onclick = () => render($("desc").value);
+renderDocs();
+$("go").onclick = render;
 $("desc").addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) render($("desc").value);
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) render();
 });
 </script>
 </body>
@@ -183,15 +301,18 @@ sdk: static
 app_file: index.html
 pinned: false
 license: mit
-short_description: Score nonconformance defect descriptions for clarity
+short_description: Check NCRs against controlled documents, with citations
 ---
 
 # NCR Description Assistant (web edition)
 
-Checks a nonconformance defect description for an observable condition,
-location, and quantity, flags cause speculation, and suggests a defect
-category. A single self-contained page: no server, no external scripts, and
-nothing typed leaves the browser. All example data is synthetic.
+Checks a nonconformance report before it is submitted: the description must
+be observation-only and complete, and the requirement it violates is cited
+from a set of controlled documents. A citation is released only when the
+defect code and the retrieved clause agree; otherwise the NCR is routed to
+inspector review.
+A single self-contained page: no server, no external scripts, and nothing
+typed leaves the browser. All documents and example data are fictional.
 
 Built by Marcus Faulkner, Quality Inspector.
 """

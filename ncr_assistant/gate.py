@@ -7,9 +7,10 @@ top, following QP-101 Rev B (fictional):
 
 1. The description must be observation-only and complete (QP-101 §4, §5).
 2. The component must be named (QP-101 §4.1).
-3. A citation is released only when two independent signals agree: the
-   defect category from the keyword classifier, and the clause found by
-   retrieval. The category's QL-200 code must point to the cited QP-104
+3. A citation is released only when two signals agree: the defect category
+   from the keyword classifier, and the clause found by retrieval. Both are
+   word-based, so they are NOT independent (Test Set B: they agreed on the
+   same wrong word in 7 of 20 cases). The category's QL-200 code must point to the cited QP-104
    section. If they disagree, or either is missing, the requirement
    reference becomes "Unknown — needs review" (QP-101 §7.2) rather than
    a guess.

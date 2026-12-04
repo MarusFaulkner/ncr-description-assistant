@@ -9,13 +9,15 @@
 :root {
   --bg: #f6f7f9; --card: #ffffff; --text: #16191f; --muted: #5b6472;
   --border: #dde1e7; --accent: #2f4fb5; --accent-text: #ffffff;
-  --good: #1d7a46; --warn: #a15c00; --bad: #b3261e; --bar: #e6e9f0;
+  --good: #1d7a46; --good-bg: #e7f4ec; --warn: #8f5100; --warn-bg: #fdf1df;
+  --bad: #b3261e; --bar: #e6e9f0; --quote: #f0f2f7;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #0f1115; --card: #181b22; --text: #e8eaf0; --muted: #9aa3b2;
     --border: #2a2f3a; --accent: #7b93f0; --accent-text: #0f1115;
-    --good: #5cc98a; --warn: #f0b35a; --bad: #f2827a; --bar: #2a2f3a;
+    --good: #5cc98a; --good-bg: #16281e; --warn: #f0b35a; --warn-bg: #2e2312;
+    --bad: #f2827a; --bar: #2a2f3a; --quote: #20242d;
   }
 }
 * { box-sizing: border-box; }
@@ -23,62 +25,98 @@ body { margin: 0; background: var(--bg); color: var(--text);
   font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 main { max-width: 1040px; margin: 0 auto; padding: 32px 16px 48px; }
 h1 { font-size: 1.6rem; margin: 0 0 6px; }
-.lede { color: var(--muted); margin: 0 0 24px; max-width: 70ch; }
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.lede { color: var(--muted); margin: 0 0 24px; max-width: 72ch; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
 @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
 /* Grid items default to min-width:auto, so long nowrap chips would widen the
    column past the screen. min-width:0 lets them shrink and ellipsize. */
 .grid > * { min-width: 0; }
 .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
-label { font-weight: 600; display: block; margin-bottom: 8px; }
-textarea { width: 100%; min-height: 96px; resize: vertical; padding: 10px; font: inherit;
-  color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; }
-textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-button.primary { margin-top: 12px; width: 100%; padding: 11px; font: inherit; font-weight: 600;
+label { font-weight: 600; display: block; margin: 0 0 6px; }
+.field { margin-bottom: 14px; }
+.hint { font-weight: 400; color: var(--muted); font-size: .85rem; }
+input, textarea { width: 100%; padding: 10px; font: inherit; color: var(--text); background: var(--bg);
+  border: 1px solid var(--border); border-radius: 8px; }
+textarea { min-height: 96px; resize: vertical; }
+input:focus, textarea:focus, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button.primary { width: 100%; padding: 11px; font: inherit; font-weight: 600;
   border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-text); cursor: pointer; }
 .examples { margin-top: 18px; }
-.examples h2, .card h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em;
-  color: var(--muted); margin: 0 0 8px; }
+h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 18px 0 8px; }
+.examples h2 { margin-top: 0; }
 .chip { display: inline-block; margin: 0 6px 6px 0; padding: 5px 10px; font: inherit; font-size: .85rem;
   color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 999px; cursor: pointer;
   max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chip:hover { border-color: var(--accent); }
-.grade { font-size: 1.4rem; font-weight: 700; margin: 0 0 12px; }
+.status { border-radius: 8px; padding: 12px 14px; font-weight: 700; font-size: 1.15rem; margin: 0 0 6px; }
+.status.ready { background: var(--good-bg); color: var(--good); }
+.status.review { background: var(--warn-bg); color: var(--warn); }
+.reasons { margin: 8px 0 0; padding-left: 20px; } .reasons li { margin-bottom: 6px; }
+.ref { font-weight: 700; font-size: 1.05rem; margin: 0; }
+.ref a { color: var(--accent); }
+.ref-meta { color: var(--muted); font-size: .9rem; margin: 2px 0 8px; }
+blockquote { margin: 0; padding: 10px 12px; background: var(--quote); border-left: 3px solid var(--accent);
+  border-radius: 0 6px 6px 0; font-size: .92rem; }
+.unknown { color: var(--warn); font-weight: 700; margin: 0; }
+.grade { font-weight: 700; margin: 0 0 8px; }
 .grade.Actionable { color: var(--good); } .grade.Needs { color: var(--warn); } .grade.Rewrite { color: var(--bad); }
-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
-td { padding: 7px 4px; border-bottom: 1px solid var(--border); }
+table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+td { padding: 6px 4px; border-bottom: 1px solid var(--border); font-size: .95rem; }
 td:last-child { text-align: right; font-weight: 600; }
 .yes { color: var(--good); } .no { color: var(--muted); } .flag { color: var(--bad); }
-ul { margin: 0 0 16px; padding-left: 20px; } li { margin-bottom: 4px; }
 .cat { margin-bottom: 8px; } .cat-row { display: flex; justify-content: space-between; font-size: .9rem; }
 .bar { height: 8px; background: var(--bar); border-radius: 4px; overflow: hidden; margin-top: 3px; }
 .bar span { display: block; height: 100%; background: var(--accent); }
 .placeholder { color: var(--muted); }
+details.doc { margin-bottom: 10px; }
+details.doc summary { cursor: pointer; font-weight: 600; }
+.banner { color: var(--warn); font-size: .85rem; margin: 8px 0; }
+.clause { margin: 6px 0; padding: 4px 6px; border-radius: 4px; font-size: .92rem; scroll-margin-top: 16px; }
+.clause b { margin-right: 6px; }
+.clause:target { background: var(--warn-bg); }
+.docs { margin-top: 20px; }
 footer { margin-top: 28px; color: var(--muted); font-size: .85rem; }
 </style>
 </head>
 <body>
 <main>
   <h1>NCR Description Assistant</h1>
-  <p class="lede">Write what you <strong>observed</strong> (what, where, how much) and leave root cause to the
-    investigation. Paste a defect description to score it. Runs entirely in your browser; nothing you type is sent anywhere.</p>
+  <p class="lede">Checks a nonconformance report before it is submitted: is the description
+    observation-only and complete, and which acceptance criterion does it violate? Every citation
+    comes from a controlled document and is released only when the defect code and the cited
+    clause agree; anything else goes to inspector review. Runs entirely in your browser; nothing you type is sent anywhere.</p>
   <div class="grid">
     <section class="card">
-      <label for="desc">Defect description</label>
-      <textarea id="desc" placeholder="e.g., Oil weep at HV bushing #2 flange gasket"></textarea>
-      <button class="primary" id="go">Check description</button>
+      <div class="field">
+        <label for="comp">Component</label>
+        <input id="comp" placeholder="e.g., HV bushing #2" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="desc">Defect description</label>
+        <textarea id="desc" placeholder="What, where, how much. e.g., Oil weep at HV bushing #2 flange gasket, approx 1 drop per 10 min"></textarea>
+      </div>
+      <div class="field">
+        <label for="ref">Requirement reference <span class="hint">(optional; leave blank to have one suggested)</span></label>
+        <input id="ref" placeholder="e.g., QP-104 §4.2" autocomplete="off">
+      </div>
+      <button class="primary" id="go">Check NCR</button>
       <div class="examples"><h2>Examples</h2><div id="chips"></div></div>
     </section>
     <section class="card" id="result" aria-live="polite">
       <p class="placeholder">Results appear here.</p>
     </section>
   </div>
-  <footer>All examples are synthetic. Keyword-based category suggestion; see the project README for measured accuracy.
-    Built by Marcus Faulkner, Quality Inspector.</footer>
+  <section class="card docs" aria-labelledby="docs-h">
+    <h2 id="docs-h" style="margin-top:0">Controlled documents</h2>
+    <p class="banner">Fictional documents written for this demonstration. Not the procedures of any real company.</p>
+    <div id="docs"></div>
+  </section>
+  <footer>All examples and documents are synthetic. Keyword-based retrieval and classification; see the
+    project README for measured results on three frozen test sets. Built by Marcus Faulkner, Quality Inspector.</footer>
 </main>
 <script>
 /*
- * Browser port of ncr_assistant (rules.py + keyword classifier).
+ * Browser port of ncr_assistant (rules.py, keyword classifier, retrieval.py, gate.py).
  *
  * The vocabulary and regex patterns are NOT duplicated here: build_static.py
  * exports them from the Python modules into CFG, so the Python code stays the
@@ -164,51 +202,259 @@ function makeEngine(CFG) {
       .map(([cat, n]) => [cat, n / total]);
   }
 
-  return { checkDescription, keywordClassify };
+  // ---- Controlled-document citations (mirrors ncr_assistant/retrieval.py) ----
+  const STOP = new Set(CFG.stopwords);
+  const DSTOP = new Set(CFG.domain_stopwords);
+
+  function stem(w) {
+    for (const suf of ["ing", "ed", "es", "s"]) {
+      if (w.endsWith(suf) && w.length - suf.length >= 3) {
+        if (suf === "s" && w.endsWith("ss")) return w;
+        return w.slice(0, -suf.length);
+      }
+    }
+    return w;
+  }
+
+  function tokenize(text) {
+    const words = (text || "").toLowerCase().match(/[a-z0-9]+/g) || [];
+    return words.filter((w) => !STOP.has(w) && !DSTOP.has(w) && w.length > 1).map(stem);
+  }
+
+  const cite = (c) => `${c.doc_id} Rev ${c.revision} §${c.section}`;
+  // Python compares strings by code point; so does "<" on JS strings.
+  const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
+  function makeIndex(clauses) {
+    const docs = clauses.map((c) => tokenize(`${c.title} ${c.title} ${c.text}`));
+    const n = docs.length;
+    const df = new Map();
+    for (const toks of docs) for (const t of new Set(toks)) df.set(t, (df.get(t) || 0) + 1);
+    const idf = new Map();
+    for (const [t, d] of df) idf.set(t, Math.log((n + 1) / (d + 1)) + 1);
+
+    function vector(tokens) {
+      const tf = new Map();
+      for (const t of tokens) if (idf.has(t)) tf.set(t, (tf.get(t) || 0) + 1);
+      const vec = new Map();
+      for (const [t, c] of tf) vec.set(t, c * idf.get(t));
+      let sq = 0;
+      for (const v of vec.values()) sq += v * v;
+      const norm = Math.sqrt(sq);
+      const out = new Map();
+      if (norm) for (const [t, v] of vec) out.set(t, v / norm);
+      return out;
+    }
+
+    const vectors = docs.map(vector);
+
+    function search(query, k, minScore) {
+      const q = vector(tokenize(query));
+      if (!q.size) return [];
+      let hits = clauses.map((c, i) => {
+        let s = 0;
+        for (const [t, w] of q) s += w * (vectors[i].get(t) || 0);
+        return { clause: c, score: s };
+      });
+      hits = hits.filter((h) => h.score >= minScore);
+      hits.sort((a, b) => b.score - a.score || cmp(a.clause.doc_id, b.clause.doc_id)
+                          || cmp(a.clause.section, b.clause.section));
+      return hits.slice(0, k);
+    }
+    return { clauses, search };
+  }
+
+  const isCriterion = (c) => c.doc_id === CFG.criteria_doc && CFG.criteria_sections.some((p) => c.section.startsWith(p));
+  const isCode = (c) => c.doc_id === CFG.code_doc && c.section.startsWith(CFG.code_section);
+  const codeOf = (c) => c.title.split(/\s+/)[0];
+  const codeTargets = (c) => {
+    const parts = c.text.split("Criteria:");
+    return [...parts[parts.length - 1].matchAll(/§(\d+\.\d+)/g)].map((m) => m[1]);
+  };
+
+  const CRITERIA = new Map(CFG.clauses.filter(isCriterion).map((c) => [c.section, c]));
+  const CITE_INDEX = makeIndex(CFG.clauses.filter((c) => isCriterion(c) || isCode(c)));
+
+  function findCitations(description, k = 3, minScore = CFG.min_score) {
+    const best = new Map();
+    for (const hit of CITE_INDEX.search(description, CITE_INDEX.clauses.length, minScore)) {
+      const c = hit.clause;
+      const [targets, via] = isCriterion(c) ? [[c.section], null] : [codeTargets(c), codeOf(c)];
+      for (const sec of targets) {
+        if (!CRITERIA.has(sec)) continue;
+        const cur = best.get(sec);
+        if (!cur || hit.score > cur.score) best.set(sec, { clause: CRITERIA.get(sec), score: hit.score, via_code: via });
+      }
+    }
+    return [...best.values()]
+      .sort((a, b) => b.score - a.score || cmp(a.clause.section, b.clause.section))
+      .slice(0, k);
+  }
+
+  // ---- Release gate (mirrors ncr_assistant/gate.py) ----
+  const UNKNOWN = CFG.unknown_ref;
+  const EXTENT = CFG.extent_patterns.map((p) => new RegExp(p));
+  const TESTS = CFG.test_result_patterns.map((p) => new RegExp(p, "g"));
+
+  const hasExtent = (r) => r.has_measurement || EXTENT.some((p) => p.test(r.text.toLowerCase()));
+
+  function outsideVisualScope(text) {
+    const lower = (text || "").toLowerCase();
+    const out = [];
+    for (const p of TESTS) for (const m of lower.matchAll(p)) out.push(m[0]);
+    return out;
+  }
+
+  function parseRequirementRef(ref) {
+    const m = ref.toLowerCase().match(/(?:qp-?104\s*(?:rev\s*\w+\s*)?)?§?\s*(\d+\.\d+)/);
+    return m ? m[1] : null;
+  }
+
+  function evaluate(description, component = "", requirementRef = "") {
+    const report = checkDescription(description);
+    const reasons = [];
+
+    if (report.cause_speculation.length)
+      reasons.push("Speculates about cause (QP-101 §5.2). Record only what was observed.");
+    if (!report.has_condition) reasons.push("No observable condition stated (QP-101 §4.3).");
+    if (!report.has_location) reasons.push("Location not stated (QP-101 §4.2).");
+    if (!hasExtent(report)) reasons.push("Quantity or extent not stated (QP-101 §4.4).");
+    if (report.grade !== "Actionable" && !reasons.length)
+      reasons.push(`Description graded ${report.grade} (QP-101 §5).`);
+
+    if (!component.trim()) reasons.push("Component not named (QP-101 §4.1).");
+
+    const ranked = keywordClassify(description);
+    const category = ranked.length ? ranked[0][0] : null;
+    const [code, allowed] = category && CFG.category_codes[category] ? CFG.category_codes[category] : [null, []];
+    let citation = null;
+    let ref = UNKNOWN;
+
+    if (requirementRef.trim()) {
+      const sec = parseRequirementRef(requirementRef);
+      if (sec !== null && CRITERIA.has(sec)) {
+        ref = cite(CRITERIA.get(sec));
+        if (allowed.length && !allowed.includes(sec))
+          reasons.push(`Cited ${ref} does not match defect code ${code} (expected §${allowed.join(" or §")}). Confirm the reference.`);
+      } else {
+        reasons.push(`Requirement reference '${requirementRef.trim()}' is not a QP-104 Rev C acceptance criterion (QP-101 §4.5).`);
+      }
+    } else {
+      const found = findCitations(description);
+      const agreed = found.filter((c) => allowed.includes(c.clause.section));
+      const scope = outsideVisualScope(description);
+      if (scope.length) {
+        reasons.push(`Describes a test or measurement result (${[...new Set(scope)].join(", ")}); QP-104 Rev C covers visual inspection only (§1). Requirement reference set to 'Unknown — needs review' (QP-101 §7.2).`);
+      } else if (!category) {
+        reasons.push("Defect type not recognized, so no requirement can be cited. Requirement reference set to 'Unknown — needs review' (QP-101 §7.2).");
+      } else if (!agreed.length) {
+        reasons.push(`No controlled source agrees with defect code ${code}. Requirement reference set to 'Unknown — needs review' (QP-101 §7.2).`);
+      } else {
+        citation = agreed[0];
+        ref = cite(citation.clause);
+      }
+    }
+
+    return {
+      status: reasons.length ? "Needs inspector review" : "Ready to submit",
+      requirement_ref: ref, defect_code: code, category, citation, report, reasons,
+    };
+  }
+
+  return { checkDescription, keywordClassify, findCitations, evaluate, cite };
 }
 
 if (typeof module !== "undefined") module.exports = { makeEngine };
 
-const ENGINE = makeEngine({"vague_terms": ["bad", "broken", "issue", "problem", "failed", "failure", "wrong", "defective", "not good", "no good", "messed up", "junk", "not right", "doesn't work", "does not work", "not working"], "cause_patterns": ["\\bbecause\\b", "\\bdue to\\b", "\\bcaused by\\b", "\\bprobably\\b", "\\blikely\\b", "\\bmaybe\\b", "\\bseems?\\b", "\\bi think\\b", "\\bmust have\\b", "\\bmight\\b", "\\bguess\\b", "\\bfault of\\b"], "condition_terms": ["leak", "weep", "seep", "drip", "crack", "dent", "scratch", "gouge", "missing", "loose", "corrod", "rust", "chip", "bent", "misalign", "out of tolerance", "oot", "exceed", "below", "above", "measured", "reads", "reading", "contaminat", "burr", "porosity", "discolor", "torn", "mislabel", "illegible", "wrong part", "incorrect", "short", "open circuit", "no continuity", "undersize", "oversize", "warp", "blister", "peel", "spatter", "undercut", "damaged packaging", "stripped", "debris", "moisture", "particle", "flatness", "does not match", "mismatch", "not installed", "worn"], "location_terms": ["top", "bottom", "left", "right", "front", "rear", "side", "upper", "lower", "hv", "lv", "phase", "tank", "cover", "flange", "bushing", "radiator", "tap changer", "core", "coil", "gasket", "weld", "valve", "nameplate", "terminal", "conservator", "pallet", "crate", "lead", "bracket", "lifting lug", "cabinet", "door", "hole", "seam", "bolt", "surface", "edge", "corner", "panel", "pipe", "fitting", "wiring"], "location_patterns": ["\\bpos(ition)?\\.?\\s*#?\\d+", "\\bitem\\s*#?\\d+", "#\\d+", "\\b[a-z]\\d\\b"], "measurement_pattern": "(\\d+(\\.\\d+)?\\s?(mm|cm|m|in|inch|inches|\\\"|ft|psi|kpa|bar|kv|v|a|ma|ohms?|mohm|°c|°f|deg|ft-?lbs?|in-?lbs?|nm|%|mils?|kg|lbs?)\\b)|(\\bqty\\.?\\s*\\d+)|(\\bx\\s?\\d+\\b)|(\\b\\d+\\s+(of|pcs|pieces|places|plcs)\\b)", "min_words": 4, "max_words": 30, "categories": {"Leak": ["leak", "weep", "seep", "drip", "oil on", "wet", "stain"], "Dimensional": ["dimension", "out of tolerance", "oot", "undersize", "oversize", "gap", "spacing", "misalign", "warp", "flatness", "diameter", "size", "length", "width", "height", "depth"], "Surface / Coating": ["scratch", "paint", "coating", "blister", "peel", "rust", "corrod", "discolor", "chip", "run", "overspray", "dft"], "Weld": ["weld", "porosity", "undercut", "spatter", "crack", "fusion"], "Electrical": ["electrical", "continuity", "open circuit", "short circuit", "shorted", "insulation", "megger", "resistance", "ohm", "ratio", "polarity", "kv", "wiring", "terminal"], "Fastener / Torque": ["bolt", "nut", "torque", "loose", "stripped", "thread", "washer", "ft-lb", "in-lb"], "Missing / Wrong Part": ["missing", "wrong part", "incorrect part", "not installed", "shortage", "extra", "substitut"], "Handling / Shipping Damage": ["dent", "crate", "pallet", "forklift", "dropped", "packaging", "impact", "bent", "shipping", "transit"], "Labeling / Documentation": ["label", "nameplate", "tag", "illegible", "mislabel", "drawing", "revision", "serial", "paperwork", "record"], "Contamination": ["contaminat", "debris", "moisture", "dirt", "foreign", "particle", "fod", "water"]}});
-const EXAMPLES = ["bushing leaking", "Oil weep at HV bushing #2 flange gasket, approx 1 drop per 10 min", "leak probably from bad gasket", "Radiator #3 lower valve seeping oil, wet area 50 mm wide", "hole wrong size", "Drain valve dripping at tank bottom, qty 3 drops observed in 5 min", "bracket misaligned maybe due to fixture", "Lifting lug hole diameter measured 41.2 mm, drawing max 40.5 mm"];
+const CFG = {"vague_terms": ["bad", "broken", "issue", "problem", "failed", "failure", "wrong", "defective", "not good", "no good", "messed up", "junk", "not right", "doesn't work", "does not work", "not working"], "cause_patterns": ["\\bbecause\\b", "\\bdue to\\b", "\\bcaused by\\b", "\\bprobably\\b", "\\blikely\\b", "\\bmaybe\\b", "\\bseems?\\b", "\\bi think\\b", "\\bmust have\\b", "\\bmight\\b", "\\bguess\\b", "\\bfault of\\b"], "condition_terms": ["leak", "weep", "seep", "drip", "crack", "dent", "scratch", "gouge", "missing", "loose", "corrod", "rust", "chip", "bent", "misalign", "out of tolerance", "oot", "exceed", "below", "above", "measured", "reads", "reading", "contaminat", "burr", "porosity", "discolor", "torn", "mislabel", "illegible", "wrong part", "incorrect", "short", "open circuit", "no continuity", "undersize", "oversize", "warp", "blister", "peel", "spatter", "undercut", "damaged packaging", "stripped", "debris", "moisture", "particle", "flatness", "does not match", "mismatch", "not installed", "worn"], "location_terms": ["top", "bottom", "left", "right", "front", "rear", "side", "upper", "lower", "hv", "lv", "phase", "tank", "cover", "flange", "bushing", "radiator", "tap changer", "core", "coil", "gasket", "weld", "valve", "nameplate", "terminal", "conservator", "pallet", "crate", "lead", "bracket", "lifting lug", "cabinet", "door", "hole", "seam", "bolt", "surface", "edge", "corner", "panel", "pipe", "fitting", "wiring"], "location_patterns": ["\\bpos(ition)?\\.?\\s*#?\\d+", "\\bitem\\s*#?\\d+", "#\\d+", "\\b[a-z]\\d\\b"], "measurement_pattern": "(\\d+(\\.\\d+)?\\s?(mm|cm|m|in|inch|inches|\\\"|ft|psi|kpa|bar|kv|v|a|ma|ohms?|mohm|°c|°f|deg|ft-?lbs?|in-?lbs?|nm|%|mils?|kg|lbs?)\\b)|(\\bqty\\.?\\s*\\d+)|(\\bx\\s?\\d+\\b)|(\\b\\d+\\s+(of|pcs|pieces|places|plcs)\\b)", "min_words": 4, "max_words": 30, "categories": {"Leak": ["leak", "weep", "seep", "drip", "oil on", "wet", "stain"], "Dimensional": ["dimension", "out of tolerance", "oot", "undersize", "oversize", "gap", "spacing", "misalign", "warp", "flatness", "diameter", "size", "length", "width", "height", "depth"], "Surface / Coating": ["scratch", "paint", "coating", "blister", "peel", "rust", "corrod", "discolor", "chip", "run", "overspray", "dft"], "Weld": ["weld", "porosity", "undercut", "spatter", "crack", "fusion"], "Electrical": ["electrical", "continuity", "open circuit", "short circuit", "shorted", "insulation", "megger", "resistance", "ohm", "ratio", "polarity", "kv", "wiring", "terminal"], "Fastener / Torque": ["bolt", "nut", "torque", "loose", "stripped", "thread", "washer", "ft-lb", "in-lb"], "Missing / Wrong Part": ["missing", "wrong part", "incorrect part", "not installed", "shortage", "extra", "substitut"], "Handling / Shipping Damage": ["dent", "crate", "pallet", "forklift", "dropped", "packaging", "impact", "bent", "shipping", "transit"], "Labeling / Documentation": ["label", "nameplate", "tag", "illegible", "mislabel", "drawing", "revision", "serial", "paperwork", "record"], "Contamination": ["contaminat", "debris", "moisture", "dirt", "foreign", "particle", "fod", "water"]}, "clauses": [{"doc_id": "QL-200", "revision": "A", "doc_title": "Defect Code List", "section": "1", "title": "Purpose", "text": "Provide one defect code for each NCR so that defect data can be trended and Pareto-analyzed consistently."}, {"doc_id": "QL-200", "revision": "A", "doc_title": "Defect Code List", "section": "2.1", "title": "How to Use", "text": "Select the code that matches the observed condition, not the suspected cause. A leak at a gasket is coded LK, even if a loose bolt is suspected."}, {"doc_id": "QL-200", "revision": "A", "doc_title": "Defect Code List", "section": "2.2", "title": "How to Use", "text": "If more than one condition is present, raise one NCR per condition."}, {"doc_id": "QL-200", "revision": "A", "doc_title": "Defect Code List", "section": "3.1", "title": "LK — Leak", "text": "LK — Leak. Oil leak, weep, seep, drip, wet area, or oil staining at a joint, weld, valve, fitting, or bushing. Criteria: QP-104 §4.2."}, {"doc_id": "QL-200", "revision": "A", "doc_title": "Defect Code List", "section": "3.2", "title": "DM — Dimensional", "text": "DM — Dimensional. A feature out of tolerance: undersize, oversize, gap, spacing, misalignment, warp, or flatness. Criteria: QP-104 §4.6."}, {"doc_id": "QL-200", "revision": "A", "doc_title": "Defect Code List", "section": "3.3", "title": "SC — Surface / Coating", "text": "SC — Surface / Coating. Scratch, chip, blister, peeling, run, overspray, rust, corrosion, discoloration, or low dry film thickness (DFT). Criteria: QP-104 §4.1."}, {"doc_id": "QL-200", "revision": "A", "doc_title": "Defect Code List", "section": "3.4", "title": "WD — Weld", "text": "WD — Weld. Crack, porosity, undercut, spatter, or lack of fusion. Criteria: QP-104 §4.5."}, {"doc_id": "QL-200", "revision": "A", "doc_title": "Defect Code List", "section": "3.5", "title": "EL — Electrical", "text": "EL — Electrical. Continuity, insulation resistance, ratio, polarity, or wiring and terminal defects. Criteria: QP-104 §4.7 and §4.8."}, {"doc_id": "QL-200", "revision": "A", "doc_title": "Defect Code List", "section": "3.6", "title": "FT — Fastener / Torque", "text": "FT — Fastener / Torque. Loose, missing, stripped, wrong-grade, or unmarked bolts, nuts, or washers. Criteria: QP-104 §4.4."}, {"doc_id": "QL-200", "revision": "A", "doc_title": "Defect Code List", "section": "3.7", "title": "MP — Missing / Wrong Part", "text": "MP — Missing / Wrong Part. Shortage, part not installed, incorrect part, or unapproved substitution. Criteria: QP-104 §4.11."}, {"doc_id": "QL-200", "revision": "A", "doc_title": "Defect Code List", "section": "3.8", "title": "HS — Handling / Shipping Damage", "text": "HS — Handling / Shipping Damage. Dent, bent fitting, impact mark, dropped item, or damaged packaging or crate. Criteria: QP-104 §5.1."}, {"doc_id": "QL-200", "revision": "A", "doc_title": "Defect Code List", "section": "3.9", "title": "LD — Labeling / Documentation", "text": "LD — Labeling / Documentation. Missing, illegible, or mismatched nameplate, tag, label, serial number, drawing revision, or record. Criteria: QP-104 §4.9."}, {"doc_id": "QL-200", "revision": "A", "doc_title": "Defect Code List", "section": "3.10", "title": "CT — Contamination", "text": "CT — Contamination. Debris, moisture, dirt, particles, or foreign material in or on the component. Criteria: QP-104 §4.10."}, {"doc_id": "QL-200", "revision": "A", "doc_title": "Defect Code List", "section": "4.1", "title": "Unclassified Conditions", "text": "If no code fits, do not force a code. Mark the NCR \"Code — needs review\" and the MRB will assign one."}, {"doc_id": "QP-101", "revision": "B", "doc_title": "NCR Writing Standard", "section": "1", "title": "Purpose", "text": "Define the minimum content of a nonconformance report (NCR) so that the Material Review Board (MRB) can disposition the item without returning the report for clarification."}, {"doc_id": "QP-101", "revision": "B", "doc_title": "NCR Writing Standard", "section": "2", "title": "Scope", "text": "Applies to every NCR raised during receiving, in-process, final, and pre-shipment inspection, by any inspector, operator, or engineer."}, {"doc_id": "QP-101", "revision": "B", "doc_title": "NCR Writing Standard", "section": "3.1", "title": "The originator records what was observed", "text": "The originator records what was observed. The originator does not determine root cause or disposition."}, {"doc_id": "QP-101", "revision": "B", "doc_title": "NCR Writing Standard", "section": "3.2", "title": "Responsibilities", "text": "The MRB reviews the NCR, assigns the disposition, and decides whether a corrective action is required."}, {"doc_id": "QP-101", "revision": "B", "doc_title": "NCR Writing Standard", "section": "4.1", "title": "Component", "text": "Component. Name the part or assembly using the drawing or bill-of-material name, with part number or item number when available."}, {"doc_id": "QP-101", "revision": "B", "doc_title": "NCR Writing Standard", "section": "4.2", "title": "Location", "text": "Location. State where on the component the condition is: feature, side, face, phase, position, or item number."}, {"doc_id": "QP-101", "revision": "B", "doc_title": "NCR Writing Standard", "section": "4.3", "title": "Condition", "text": "Condition. State the observable condition using a defect term from QL-200 (for example leak, crack, missing, out of tolerance, coating damage)."}, {"doc_id": "QP-101", "revision": "B", "doc_title": "NCR Writing Standard", "section": "4.4", "title": "Quantity / Extent", "text": "Quantity / Extent. State how much: a measured value with units, a count, a length or area, or a rate (for example \"1 drop per 10 min\")."}, {"doc_id": "QP-101", "revision": "B", "doc_title": "NCR Writing Standard", "section": "4.5", "title": "Requirement Reference", "text": "Requirement Reference. Cite the requirement the condition violates: the drawing and revision, the specification section, or the acceptance criterion in QP-104."}, {"doc_id": "QP-101", "revision": "B", "doc_title": "NCR Writing Standard", "section": "5.1", "title": "Record observations only", "text": "Record observations only. Write what was seen, measured, or counted."}, {"doc_id": "QP-101", "revision": "B", "doc_title": "NCR Writing Standard", "section": "5.2", "title": "Do not speculate about cause", "text": "Do not speculate about cause. Words such as \"probably\", \"because\", \"due to\", \"caused by\", and \"looks like it came from\" belong in the investigation, not the NCR description."}, {"doc_id": "QP-101", "revision": "B", "doc_title": "NCR Writing Standard", "section": "5.3", "title": "Avoid vague terms on their own", "text": "Avoid vague terms on their own. \"Bad\", \"damaged\", \"wrong\", \"not good\", and \"issue\" must be followed by the specific condition, location, and extent."}, {"doc_id": "QP-101", "revision": "B", "doc_title": "NCR Writing Standard", "section": "5.4", "title": "Use measured values with units", "text": "Use measured values with units. Write \"DFT 2.1 mil, minimum 3.0 mil\", not \"paint thin\"."}, {"doc_id": "QP-101", "revision": "B", "doc_title": "NCR Writing Standard", "section": "5.5", "title": "Keep it short", "text": "Keep it short. A description of 4 to 30 words is normally sufficient. Put supporting detail in attachments, not in the description field."}, {"doc_id": "QP-101", "revision": "B", "doc_title": "NCR Writing Standard", "section": "6.1", "title": "Examples", "text": "Not acceptable: \"Bushing leaking.\" No location and no extent."}, {"doc_id": "QP-101", "revision": "B", "doc_title": "NCR Writing Standard", "section": "6.2", "title": "Examples", "text": "Not acceptable: \"Leak probably from bad gasket.\" Speculates about cause."}, {"doc_id": "QP-101", "revision": "B", "doc_title": "NCR Writing Standard", "section": "6.3", "title": "Examples", "text": "Acceptable: \"Oil weep at HV bushing #2 flange gasket, approx 1 drop per 10 min. Ref QP-104 §4.2.\""}, {"doc_id": "QP-101", "revision": "B", "doc_title": "NCR Writing Standard", "section": "7.1", "title": "Review Before Submission", "text": "Before submitting, the originator confirms all fields in Section 4 are complete. An NCR with a missing field is returned to the originator."}, {"doc_id": "QP-101", "revision": "B", "doc_title": "NCR Writing Standard", "section": "7.2", "title": "Review Before Submission", "text": "If the requirement that was violated cannot be identified, submit the NCR with the Requirement Reference marked \"Unknown — needs review\". Do not guess a reference."}, {"doc_id": "QP-104", "revision": "C", "doc_title": "Visual Inspection of Transformer Components", "section": "1", "title": "Purpose", "text": "Define visual acceptance criteria for transformer components and accessories inspected before assembly, after assembly, and before shipment."}, {"doc_id": "QP-104", "revision": "C", "doc_title": "Visual Inspection of Transformer Components", "section": "2", "title": "Scope", "text": "Applies to the main tank, cover, radiators, conservator, bushings, gaskets, fasteners, wiring, nameplates, and shipping preparation."}, {"doc_id": "QP-104", "revision": "C", "doc_title": "Visual Inspection of Transformer Components", "section": "3.1", "title": "General Conditions", "text": "Inspect under adequate lighting with the surface clean and dry."}, {"doc_id": "QP-104", "revision": "C", "doc_title": "Visual Inspection of Transformer Components", "section": "3.2", "title": "Use calibrated measuring equipment", "text": "Use calibrated measuring equipment. Record the gauge ID on the inspection record. Do not use a gauge past its calibration due date."}, {"doc_id": "QP-104", "revision": "C", "doc_title": "Visual Inspection of Transformer Components", "section": "3.3", "title": "General Conditions", "text": "Record every rejected condition on an NCR per QP-101."}, {"doc_id": "QP-104", "revision": "C", "doc_title": "Visual Inspection of Transformer Components", "section": "4.1", "title": "Coating and paint", "text": "Coating and paint. Coating shall be continuous with no bare metal, blisters, peeling, runs, or sags. Dry film thickness (DFT) shall meet the minimum on the drawing; where none is given, minimum 3.0 mil. Scratches that expose primer or bare metal are rejectable."}, {"doc_id": "QP-104", "revision": "C", "doc_title": "Visual Inspection of Transformer Components", "section": "4.2", "title": "Oil leaks", "text": "Oil leaks. No active leak, weep, or seep is acceptable at any gasketed joint, weld, valve, fitting, or bushing. Oil film or staining that returns after wiping is rejectable. Record the location and the rate."}, {"doc_id": "QP-104", "revision": "C", "doc_title": "Visual Inspection of Transformer Components", "section": "4.3", "title": "Gaskets and seals", "text": "Gaskets and seals. Gaskets shall be fully seated, not pinched, cut, or extruded beyond the flange edge, and of the material and size on the drawing."}, {"doc_id": "QP-104", "revision": "C", "doc_title": "Visual Inspection of Transformer Components", "section": "4.4", "title": "Fasteners and torque", "text": "Fasteners and torque. All bolts shall be present, of the specified grade, and show a torque-verification mark. Loose, missing, stripped, or unmarked fasteners are rejectable. Record the bolt position and the measured torque."}, {"doc_id": "QP-104", "revision": "C", "doc_title": "Visual Inspection of Transformer Components", "section": "4.5", "title": "Welds", "text": "Welds. Visible welds shall have no cracks, lack of fusion, or surface porosity. Undercut and spatter shall be within the limits of the applicable welding code referenced on the drawing."}, {"doc_id": "QP-104", "revision": "C", "doc_title": "Visual Inspection of Transformer Components", "section": "4.6", "title": "Dimensions", "text": "Dimensions. Features shall be within the tolerance on the drawing and revision in effect. Record the measured value, the nominal, and the tolerance."}, {"doc_id": "QP-104", "revision": "C", "doc_title": "Visual Inspection of Transformer Components", "section": "4.7", "title": "Bushings and terminals", "text": "Bushings and terminals. Porcelain or composite bushings shall have no chips, cracks, or contamination on the creepage surface. Terminals shall be clean, undamaged, and correctly torqued."}, {"doc_id": "QP-104", "revision": "C", "doc_title": "Visual Inspection of Transformer Components", "section": "4.8", "title": "Wiring", "text": "Wiring. Control wiring shall be routed, supported, and labeled per the wiring diagram. Damaged insulation and loose terminations are rejectable."}, {"doc_id": "QP-104", "revision": "C", "doc_title": "Visual Inspection of Transformer Components", "section": "4.9", "title": "Nameplates and labels", "text": "Nameplates and labels. Nameplates shall be present, legible, securely attached, and match the serial number and ratings on the order. Missing or mismatched tags are rejectable."}, {"doc_id": "QP-104", "revision": "C", "doc_title": "Visual Inspection of Transformer Components", "section": "4.10", "title": "Cleanliness and contamination", "text": "Cleanliness and contamination. Internal surfaces and oil-wetted areas shall be free of debris, moisture, and foreign material."}, {"doc_id": "QP-104", "revision": "C", "doc_title": "Visual Inspection of Transformer Components", "section": "4.11", "title": "Completeness", "text": "Completeness. All components on the bill of material for the inspection stage shall be present and correct. Shortages and substitutions are rejectable unless covered by an approved deviation."}, {"doc_id": "QP-104", "revision": "C", "doc_title": "Visual Inspection of Transformer Components", "section": "5.1", "title": "Shipping Preparation", "text": "The unit shall be inspected for handling damage (dents, bent fittings, impact marks) before crating and on receipt."}, {"doc_id": "QP-104", "revision": "C", "doc_title": "Visual Inspection of Transformer Components", "section": "5.2", "title": "Shipping Preparation", "text": "Impact recorders shall be installed and armed before shipment when required by the order. Record the recorder serial number."}, {"doc_id": "QP-104", "revision": "C", "doc_title": "Visual Inspection of Transformer Components", "section": "5.3", "title": "Shipping Preparation", "text": "Openings shall be sealed and the unit protected from moisture for transit."}, {"doc_id": "QP-104", "revision": "C", "doc_title": "Visual Inspection of Transformer Components", "section": "6.1", "title": "Records", "text": "Record the inspection result, gauge IDs, and NCR numbers on the inspection record for the unit."}], "stopwords": ["a", "all", "an", "and", "any", "are", "as", "at", "be", "by", "each", "for", "from", "has", "have", "in", "into", "is", "it", "its", "must", "no", "not", "of", "on", "or", "per", "shall", "than", "that", "the", "then", "this", "to", "was", "were", "when", "where", "which", "will", "with"], "domain_stopwords": ["acceptable", "applicable", "criteria", "inspect", "inspected", "inspection", "order", "record", "records", "reject", "rejectable", "require", "required", "specified", "unit"], "min_score": 0.1, "criteria_doc": "QP-104", "criteria_sections": ["4.", "5."], "code_doc": "QL-200", "code_section": "3.", "category_codes": {"Leak": ["LK", ["4.2"]], "Dimensional": ["DM", ["4.6"]], "Surface / Coating": ["SC", ["4.1"]], "Weld": ["WD", ["4.5"]], "Electrical": ["EL", ["4.7", "4.8"]], "Fastener / Torque": ["FT", ["4.4"]], "Missing / Wrong Part": ["MP", ["4.11"]], "Handling / Shipping Damage": ["HS", ["5.1"]], "Labeling / Documentation": ["LD", ["4.9"]], "Contamination": ["CT", ["4.10"]]}, "unknown_ref": "Unknown — needs review", "extent_patterns": ["\\b\\d+(\\.\\d+)?\\s+\\w+\\s+per\\s+\\d*\\s*(s|sec|secs|seconds?|min|mins|minutes?|h|hr|hrs|hours?|days?)\\b", "\\b\\d+\\s+(?!mm\\b|cm\\b|in\\b|ft\\b|deg\\b)[a-z]+s\\b", "#\\d+|\\bitem\\s*#?\\d+|\\bpos(ition)?\\.?\\s*#?\\d+"], "test_result_patterns": ["\\btest(s|ed|ing)?\\b", "\\bresistance\\b", "\\bpolarity\\b", "\\bdielectric\\b", "\\bcontinuity\\b", "\\blab(oratory)?\\b", "\\bmegger\\b", "\\bmeter\\b"]};
+const ENGINE = makeEngine(CFG);
+const EXAMPLES = [{"component": "HV bushing #2", "description": "Oil weep at HV bushing #2 flange gasket, approx 1 drop per 10 min"}, {"component": "Gasket", "description": "leak probably from bad gasket"}, {"component": "Tank front panel", "description": "Tank front panel paint blistered, 4 places, each approx 10 mm"}, {"component": "Phase A HV winding", "description": "Insulation resistance reads 40 Mohm, phase A HV to ground, spec min 500 Mohm"}, {"component": "Cover bolts", "description": "4 of 12 cover bolts loose on rear side, below 30 ft-lb check torque"}, {"component": "Cover flange", "description": "Cover flange flatness 3.5 mm over 1 m span on rear edge"}, {"component": "Nameplate", "description": "Nameplate serial illegible, last 3 digits worn off"}, {"component": "Main tank", "description": "tank dirty"}];
 
 const $ = (id) => document.getElementById(id);
-const escHtml = (s) => s.replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const escHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const anchor = (c) => `${c.doc_id}-${c.section}`.replace(/[^A-Za-z0-9-]/g, "-");
 
-function render(text) {
+function renderDocs() {
+  const byDoc = new Map();
+  for (const c of CFG.clauses) {
+    if (!byDoc.has(c.doc_id)) byDoc.set(c.doc_id, []);
+    byDoc.get(c.doc_id).push(c);
+  }
+  $("docs").innerHTML = [...byDoc.values()].map((cs) => {
+    const d = cs[0];
+    return `<details class="doc" id="doc-${escHtml(d.doc_id)}"><summary>${escHtml(d.doc_id)} Rev ${escHtml(d.revision)}: ${escHtml(d.doc_title)}</summary>
+      ${cs.map((c) => `<p class="clause" id="${anchor(c)}"><b>§${escHtml(c.section)}</b>${escHtml(c.text)}</p>`).join("")}</details>`;
+  }).join("");
+}
+
+function openClause(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.closest("details").open = true;
+  location.hash = id;
+  el.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function render() {
   const out = $("result");
-  if (!text.trim()) { out.innerHTML = '<p class="placeholder">Enter a defect description.</p>'; return; }
-  const r = ENGINE.checkDescription(text);
-  const cats = ENGINE.keywordClassify(text);
+  const desc = $("desc").value, comp = $("comp").value, ref = $("ref").value;
+  if (!desc.trim()) { out.innerHTML = '<p class="placeholder">Enter a defect description.</p>'; return; }
+  const g = ENGINE.evaluate(desc, comp, ref);
+  const r = g.report;
+  const ready = g.status === "Ready to submit";
   const mark = (ok) => ok ? '<span class="yes">Yes</span>' : '<span class="no">No</span>';
   const cause = r.cause_speculation.length
     ? `<span class="flag">${escHtml(r.cause_speculation.join(", "))}</span>` : '<span class="yes">None</span>';
+
+  let refHtml;
+  if (g.citation) {
+    const c = g.citation.clause;
+    refHtml = `<p class="ref"><a href="#${anchor(c)}" data-open="${anchor(c)}">${escHtml(g.requirement_ref)}</a></p>
+      <p class="ref-meta">${escHtml(c.doc_title)}: ${escHtml(c.title)}${g.citation.via_code ? ` · matched through defect code ${escHtml(g.citation.via_code)}` : ""}</p>
+      <blockquote>${escHtml(c.text)}</blockquote>`;
+  } else if (g.requirement_ref !== CFG.unknown_ref) {
+    const sec = g.requirement_ref.split("§")[1];
+    const c = CFG.clauses.find((x) => x.doc_id === "QP-104" && x.section === sec);
+    refHtml = `<p class="ref"><a href="#${anchor(c)}" data-open="${anchor(c)}">${escHtml(g.requirement_ref)}</a></p>
+      <p class="ref-meta">Entered by the inspector · ${escHtml(c.title)}</p><blockquote>${escHtml(c.text)}</blockquote>`;
+  } else {
+    refHtml = `<p class="unknown">${escHtml(CFG.unknown_ref)}</p>
+      <p class="ref-meta">No controlled source was released. An inspector must identify the requirement (QP-101 §7.2).</p>`;
+  }
+
+  const cats = ENGINE.keywordClassify(desc);
   const catHtml = cats.length
-    ? cats.map(([c, p]) => `<div class="cat"><div class="cat-row"><span>${escHtml(c)}</span><span>${Math.round(p * 100)}%</span></div>
+    ? cats.map(([c, p]) => `<div class="cat"><div class="cat-row"><span>${escHtml(c)}${CFG.category_codes[c] ? ` (${CFG.category_codes[c][0]})` : ""}</span><span>${Math.round(p * 100)}%</span></div>
         <div class="bar"><span style="width:${p * 100}%"></span></div></div>`).join("")
-    : '<p class="placeholder">No category keywords matched.</p>';
+    : '<p class="placeholder">No defect-code keywords matched.</p>';
+
   out.innerHTML = `
+    <p class="status ${ready ? "ready" : "review"}">${ready ? "✓ Ready to submit" : "⚠ Needs inspector review"}</p>
+    ${g.reasons.length ? `<ul class="reasons">${g.reasons.map((x) => `<li>${escHtml(x)}</li>`).join("")}</ul>` : ""}
+    <h2>Requirement reference</h2>${refHtml}
+    <h2>Defect code</h2>${catHtml}
+    <h2>Description check</h2>
     <p class="grade ${r.grade.split(" ")[0]}">${r.grade}: ${r.score}/100</p>
     <table>
       <tr><td>Observable condition</td><td>${mark(r.has_condition)}</td></tr>
       <tr><td>Location</td><td>${mark(r.has_location)}</td></tr>
-      <tr><td>Quantity / measurement</td><td>${mark(r.has_measurement)}</td></tr>
+      <tr><td>Measured value with units</td><td>${mark(r.has_measurement)}</td></tr>
       <tr><td>Cause speculation</td><td>${cause}</td></tr>
-    </table>
-    <h2>Feedback</h2>
-    <ul>${r.feedback.map((f) => `<li>${escHtml(f)}</li>`).join("")}</ul>
-    <h2>Suggested category</h2>${catHtml}`;
+    </table>`;
+  for (const a of out.querySelectorAll("a[data-open]"))
+    a.onclick = (e) => { e.preventDefault(); openClause(a.dataset.open); };
 }
 
 for (const ex of EXAMPLES) {
   const b = document.createElement("button");
-  b.className = "chip"; b.textContent = ex; b.title = ex;
-  b.onclick = () => { $("desc").value = ex; render(ex); };
+  b.className = "chip"; b.textContent = ex.description; b.title = ex.description;
+  b.onclick = () => { $("comp").value = ex.component; $("desc").value = ex.description; $("ref").value = ""; render(); };
   $("chips").appendChild(b);
 }
-$("go").onclick = () => render($("desc").value);
+renderDocs();
+$("go").onclick = render;
 $("desc").addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) render($("desc").value);
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) render();
 });
 </script>
 </body>

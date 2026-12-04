@@ -1,5 +1,5 @@
 /*
- * Browser port of ncr_assistant (rules.py + keyword classifier).
+ * Browser port of ncr_assistant (rules.py, keyword classifier, retrieval.py, gate.py).
  *
  * The vocabulary and regex patterns are NOT duplicated here: build_static.py
  * exports them from the Python modules into CFG, so the Python code stays the
@@ -85,7 +85,166 @@ function makeEngine(CFG) {
       .map(([cat, n]) => [cat, n / total]);
   }
 
-  return { checkDescription, keywordClassify };
+  // ---- Controlled-document citations (mirrors ncr_assistant/retrieval.py) ----
+  const STOP = new Set(CFG.stopwords);
+  const DSTOP = new Set(CFG.domain_stopwords);
+
+  function stem(w) {
+    for (const suf of ["ing", "ed", "es", "s"]) {
+      if (w.endsWith(suf) && w.length - suf.length >= 3) {
+        if (suf === "s" && w.endsWith("ss")) return w;
+        return w.slice(0, -suf.length);
+      }
+    }
+    return w;
+  }
+
+  function tokenize(text) {
+    const words = (text || "").toLowerCase().match(/[a-z0-9]+/g) || [];
+    return words.filter((w) => !STOP.has(w) && !DSTOP.has(w) && w.length > 1).map(stem);
+  }
+
+  const cite = (c) => `${c.doc_id} Rev ${c.revision} §${c.section}`;
+  // Python compares strings by code point; so does "<" on JS strings.
+  const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
+  function makeIndex(clauses) {
+    const docs = clauses.map((c) => tokenize(`${c.title} ${c.title} ${c.text}`));
+    const n = docs.length;
+    const df = new Map();
+    for (const toks of docs) for (const t of new Set(toks)) df.set(t, (df.get(t) || 0) + 1);
+    const idf = new Map();
+    for (const [t, d] of df) idf.set(t, Math.log((n + 1) / (d + 1)) + 1);
+
+    function vector(tokens) {
+      const tf = new Map();
+      for (const t of tokens) if (idf.has(t)) tf.set(t, (tf.get(t) || 0) + 1);
+      const vec = new Map();
+      for (const [t, c] of tf) vec.set(t, c * idf.get(t));
+      let sq = 0;
+      for (const v of vec.values()) sq += v * v;
+      const norm = Math.sqrt(sq);
+      const out = new Map();
+      if (norm) for (const [t, v] of vec) out.set(t, v / norm);
+      return out;
+    }
+
+    const vectors = docs.map(vector);
+
+    function search(query, k, minScore) {
+      const q = vector(tokenize(query));
+      if (!q.size) return [];
+      let hits = clauses.map((c, i) => {
+        let s = 0;
+        for (const [t, w] of q) s += w * (vectors[i].get(t) || 0);
+        return { clause: c, score: s };
+      });
+      hits = hits.filter((h) => h.score >= minScore);
+      hits.sort((a, b) => b.score - a.score || cmp(a.clause.doc_id, b.clause.doc_id)
+                          || cmp(a.clause.section, b.clause.section));
+      return hits.slice(0, k);
+    }
+    return { clauses, search };
+  }
+
+  const isCriterion = (c) => c.doc_id === CFG.criteria_doc && CFG.criteria_sections.some((p) => c.section.startsWith(p));
+  const isCode = (c) => c.doc_id === CFG.code_doc && c.section.startsWith(CFG.code_section);
+  const codeOf = (c) => c.title.split(/\s+/)[0];
+  const codeTargets = (c) => {
+    const parts = c.text.split("Criteria:");
+    return [...parts[parts.length - 1].matchAll(/§(\d+\.\d+)/g)].map((m) => m[1]);
+  };
+
+  const CRITERIA = new Map(CFG.clauses.filter(isCriterion).map((c) => [c.section, c]));
+  const CITE_INDEX = makeIndex(CFG.clauses.filter((c) => isCriterion(c) || isCode(c)));
+
+  function findCitations(description, k = 3, minScore = CFG.min_score) {
+    const best = new Map();
+    for (const hit of CITE_INDEX.search(description, CITE_INDEX.clauses.length, minScore)) {
+      const c = hit.clause;
+      const [targets, via] = isCriterion(c) ? [[c.section], null] : [codeTargets(c), codeOf(c)];
+      for (const sec of targets) {
+        if (!CRITERIA.has(sec)) continue;
+        const cur = best.get(sec);
+        if (!cur || hit.score > cur.score) best.set(sec, { clause: CRITERIA.get(sec), score: hit.score, via_code: via });
+      }
+    }
+    return [...best.values()]
+      .sort((a, b) => b.score - a.score || cmp(a.clause.section, b.clause.section))
+      .slice(0, k);
+  }
+
+  // ---- Release gate (mirrors ncr_assistant/gate.py) ----
+  const UNKNOWN = CFG.unknown_ref;
+  const EXTENT = CFG.extent_patterns.map((p) => new RegExp(p));
+  const TESTS = CFG.test_result_patterns.map((p) => new RegExp(p, "g"));
+
+  const hasExtent = (r) => r.has_measurement || EXTENT.some((p) => p.test(r.text.toLowerCase()));
+
+  function outsideVisualScope(text) {
+    const lower = (text || "").toLowerCase();
+    const out = [];
+    for (const p of TESTS) for (const m of lower.matchAll(p)) out.push(m[0]);
+    return out;
+  }
+
+  function parseRequirementRef(ref) {
+    const m = ref.toLowerCase().match(/(?:qp-?104\s*(?:rev\s*\w+\s*)?)?§?\s*(\d+\.\d+)/);
+    return m ? m[1] : null;
+  }
+
+  function evaluate(description, component = "", requirementRef = "") {
+    const report = checkDescription(description);
+    const reasons = [];
+
+    if (report.cause_speculation.length)
+      reasons.push("Speculates about cause (QP-101 §5.2). Record only what was observed.");
+    if (!report.has_condition) reasons.push("No observable condition stated (QP-101 §4.3).");
+    if (!report.has_location) reasons.push("Location not stated (QP-101 §4.2).");
+    if (!hasExtent(report)) reasons.push("Quantity or extent not stated (QP-101 §4.4).");
+    if (report.grade !== "Actionable" && !reasons.length)
+      reasons.push(`Description graded ${report.grade} (QP-101 §5).`);
+
+    if (!component.trim()) reasons.push("Component not named (QP-101 §4.1).");
+
+    const ranked = keywordClassify(description);
+    const category = ranked.length ? ranked[0][0] : null;
+    const [code, allowed] = category && CFG.category_codes[category] ? CFG.category_codes[category] : [null, []];
+    let citation = null;
+    let ref = UNKNOWN;
+
+    if (requirementRef.trim()) {
+      const sec = parseRequirementRef(requirementRef);
+      if (sec !== null && CRITERIA.has(sec)) {
+        ref = cite(CRITERIA.get(sec));
+        if (allowed.length && !allowed.includes(sec))
+          reasons.push(`Cited ${ref} does not match defect code ${code} (expected §${allowed.join(" or §")}). Confirm the reference.`);
+      } else {
+        reasons.push(`Requirement reference '${requirementRef.trim()}' is not a QP-104 Rev C acceptance criterion (QP-101 §4.5).`);
+      }
+    } else {
+      const found = findCitations(description);
+      const agreed = found.filter((c) => allowed.includes(c.clause.section));
+      const scope = outsideVisualScope(description);
+      if (scope.length) {
+        reasons.push(`Describes a test or measurement result (${[...new Set(scope)].join(", ")}); QP-104 Rev C covers visual inspection only (§1). Requirement reference set to 'Unknown — needs review' (QP-101 §7.2).`);
+      } else if (!category) {
+        reasons.push("Defect type not recognized, so no requirement can be cited. Requirement reference set to 'Unknown — needs review' (QP-101 §7.2).");
+      } else if (!agreed.length) {
+        reasons.push(`No controlled source agrees with defect code ${code}. Requirement reference set to 'Unknown — needs review' (QP-101 §7.2).`);
+      } else {
+        citation = agreed[0];
+        ref = cite(citation.clause);
+      }
+    }
+
+    return {
+      status: reasons.length ? "Needs inspector review" : "Ready to submit",
+      requirement_ref: ref, defect_code: code, category, citation, report, reasons,
+    };
+  }
+
+  return { checkDescription, keywordClassify, findCitations, evaluate, cite };
 }
 
 if (typeof module !== "undefined") module.exports = { makeEngine };

@@ -8,7 +8,7 @@ sdk_version: 6.32.0
 app_file: app.py
 pinned: false
 license: mit
-short_description: Score nonconformance defect descriptions for clarity
+short_description: Check NCRs against controlled documents, with citations
 ---
 
 # NCR Description Assistant
@@ -68,12 +68,61 @@ Two bugs the evaluation caught and fixed (both have regression tests):
   scratch was classified as a dimensional issue.
 - Bare `short` voted for *Electrical*, so "qty 1 short" was read as a short circuit.
 
+## Controlled-document citations and release gate
+
+The tool also cites the requirement an NCR violates, from three **fictional**
+controlled documents in `data/controlled_docs/` (QP-101 Rev B NCR Writing
+Standard, QP-104 Rev C Visual Inspection of Transformer Components, QL-200
+Rev A Defect Code List). The design follows the "lightweight constraint-aware
+RAG" idea: simple retrieval, fixed rule checks before anything is shown, and
+failed checks routed to a person.
+
+- **Retrieval** (`ncr_assistant/retrieval.py`): TF-IDF over document clauses,
+  standard library only. Only QP-104 acceptance criteria can be cited, and
+  QL-200 defect-code synonyms route to the criterion they point to.
+- **Release gate** (`ncr_assistant/gate.py`): an NCR is **Ready to submit**
+  only if the description is observation-only and complete (QP-101 §4–5), the
+  component is named, and the cited clause agrees with the defect code. Test
+  or meter results are held as outside QP-104's visual scope. Anything else
+  gets **"Unknown — needs review"** (QP-101 §7.2) with the reasons listed.
+
+### Results on frozen test sets
+
+Each set was committed before it was scored, scored once, and never tuned
+against. Descriptions were AI-drafted; the citation keys were reviewed and
+approved by a quality inspector.
+
+| Run | Configuration | Right citation released | Out-of-scope held | **Wrong citations released** |
+|---|---|---|---|---|
+| Validation set (20) | Search only | 5/14 top-1 | 0/6 | 15/20 |
+| Test Set B (20) | Search + gate v1 | 10/14 | 2/6 | **7/20** |
+| Test Set C (20) | Search + gate v2 | 9/14 (4 held) | 6/6 | **1/20** |
+
+Search only on Set C released 6 wrong citations; gate v2 released 1.
+
+What the runs taught:
+- **Search alone never says "I don't know."** Any description containing
+  "oil" matched an oil clause, even lab results and sample bottles.
+- **Gate v1 assumed two checks were independent. They weren't.** Retrieval and
+  the keyword classifier are both word-based, so they agreed on the same wrong
+  word ("crack" → welds for a cracked bushing; "shipping" → handling damage).
+- **Gate v2's scope rule came from the document itself:** QP-104 covers
+  visual inspection, so test and meter results are held.
+- The cost is held cases: correct citations sent to review. For an NCR, a
+  hold costs an inspector a minute; a wrong citation can send the wrong
+  disposition.
+
+Limits: 60 test cases is small; the expected answers come from one reviewer,
+not an independent panel; keyword matching misses wording the documents don't
+use ("fins pushed inward"). Matching by meaning is the next step to measure.
+
 ## Run it
 
 ```bash
 pip install -r requirements.txt
 python app.py                                         # UI at http://localhost:7860
-python -m pytest -q                                   # 16 tests, incl. Python/JS parity (needs Node)
+python -m pytest -q                                   # 36 tests, incl. Python/JS parity (needs Node)
+python evaluate_citations.py data/qp104_test_set_c.csv  # citation + gate results
 python evaluate.py                                    # tuning set
 python evaluate.py --data data/holdout_ncr_descriptions.csv   # honest number
 pip install transformers torch && python evaluate.py --model --data data/holdout_ncr_descriptions.csv
@@ -113,8 +162,9 @@ never tune against**.
 ## Data
 
 All descriptions in `data/` are **synthetic**, written for this project to
-resemble general manufacturing and power-transformer defects. No company
-records, procedures, or proprietary defect codes are included. Don't paste
+resemble general manufacturing and power-transformer defects. The controlled
+documents are **fictional** and carry a banner saying so. No company records,
+procedures, or proprietary defect codes are included. Don't paste
 proprietary or customer information into a public deployment.
 
 ## Roadmap
