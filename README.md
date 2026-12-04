@@ -123,13 +123,32 @@ four defects. Full records, root causes and screenshots:
 |---|---|---|
 | SW-NCR-002 | "approx 1 drop per 10 min" scored 75/100, measurement = No, though QP-101 §4.4 accepts a rate | Closed: rates recognized; regression test |
 | SW-NCR-003 | "Scratches on porcelain" (HV bushing) cited §4.1 Coating and paint | Closed: component-aware citations (below); regression test |
-| SW-NCR-004 | Bent, dented radiator fin released as §5.1 Shipping Preparation with no shipping context | Fixed in Revision 2; validation pending (Set F) |
-| SW-NCR-005 | "Radiator fin" accepted as a location, giving 100/100 | Fixed in Revision 2; validation pending (Set F) |
+| SW-NCR-004 | Bent, dented radiator fin released as §5.1 Shipping Preparation with no shipping context | Closed: Revision 2, validated on Set F |
+| SW-NCR-005 | "Radiator fin" accepted as a location, giving 100/100 | Closed: Revision 2, validated on Set F |
 | SW-NCR-006 | Score label "Actionable" shown when location is missing | Open, deferred (Minor) |
 
 SW-NCR-004 and -005 were found after the final validation round. Revision 2
-(tag `rev2-freeze`) fixes them and is frozen before a fresh Test Set F is
-written; the Set E results above describe the code as it was at `set-e-freeze`.
+(tag `rev2-freeze`) fixes them; it was frozen before Test Set F was written and
+scored once against it. The Set E results above describe the code at
+`set-e-freeze`.
+
+### Revision 2 validation: Test Set F
+
+| Test Set F (20, unseen) | Revision 2 (frozen) |
+|---|---|
+| **Wrong citations released** | **0/20** |
+| Unsupported conditions held | 6/6 |
+| Valid citations released | 12/14 |
+| Valid citations withheld | 2/14 |
+| SW-NCR-004 targeted checks | 4/5 |
+| SW-NCR-005 location checks | 8/8 |
+| Browser vs Python mismatches | 0 |
+
+Both withheld citations were missing synonyms ("dispatch… transportation",
+"metal shavings"): safe failures, routed to review. Caution: Set F was written
+knowing what Revision 2 fixed, so it tests those fixes closely but is narrower
+than Set E, where comparable code released 4 wrong citations in 20. One set of
+20 is not proof; inspector review remains required.
 
 The first fix for SW-NCR-003 was a narrow exception. On Test Set D (built to
 probe component-vs-defect conflicts) it cut wrong releases only from 5/20 to

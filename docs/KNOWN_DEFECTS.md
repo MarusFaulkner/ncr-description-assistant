@@ -3,9 +3,9 @@
 Defects found after release, with root cause and status. Kept so that the
 tool's limits are recorded, not hidden.
 
-**Revision 2** (tag `rev2-freeze`) fixes SW-NCR-004 and SW-NCR-005. It is
-frozen before Test Set F is written; until Set F is scored, these fixes are
-unvalidated.
+**Revision 2** (tag `rev2-freeze`) fixes SW-NCR-004 and SW-NCR-005. It was
+frozen before Test Set F was written and scored once against it: 0/20 wrong
+citations released, 18/20 correct decisions, 2 valid citations withheld.
 
 **Change control.** Test Set E was the final planned validation round,
 scored against the implementation frozen at tag `set-e-freeze` (commit
@@ -18,8 +18,8 @@ independently written test set.
 |---|---|---|---|---|
 | SW-NCR-002 | Leak rate not counted as a measurement | Marcus Faulkner, manual inspector testing | Minor | **Closed**: fixed in 61da5f6, regression test |
 | SW-NCR-003 | Coating requirement cited for porcelain damage | Marcus Faulkner, manual inspector testing | Major | **Closed**: component-aware citations (d4c5035), regression test |
-| SW-NCR-004 | Shipping-damage requirement released without shipping context | Marcus Faulkner, manual inspector testing | Major | **Fixed in Revision 2, pending validation (Test Set F)** |
-| SW-NCR-005 | Component feature accepted as a defect location | Marcus Faulkner, manual inspector testing | Major | **Fixed in Revision 2, pending validation (Test Set F)** |
+| SW-NCR-004 | Shipping-damage requirement released without shipping context | Marcus Faulkner, manual inspector testing | Major | **Closed**: fixed in Revision 2, validated on Test Set F (4/5 targeted checks; the miss was held, not wrong) |
+| SW-NCR-005 | Component feature accepted as a defect location | Marcus Faulkner, manual inspector testing | Major | **Closed**: fixed in Revision 2, validated on Test Set F (8/8 location checks) |
 | SW-NCR-006 | "Actionable" label shown when the location is missing | Found while verifying the SW-NCR-005 fix | Minor | **Open, deferred** |
 
 Severity: **Major** = wrong requirement released or wrong readiness decision
@@ -87,3 +87,12 @@ as keyword match share, not confidence.
 | Expected | A description missing a required QP-101 §4 element should not be labeled Actionable |
 | Root cause | The original 0–100 score labels 75 and above "Actionable"; condition + measurement + length reach 75 without a location |
 | Why deferred | Changing the grade bands changes the original description scorer and its published held-out results; it belongs in a separate revision with its own evaluation. The release gate decision is correct. |
+
+## Observations from Test Set F (not yet logged as defects)
+
+- F-015 "dispatch preparation… for transportation": stage words not in the §5
+  stage list, so a valid §5.3 citation was withheld (safe failure).
+- F-012 "metal shavings": synonym missing from the §4.10 profile; valid
+  citation withheld (safe failure).
+- F-020 "Main rating plate": Location shown as No; "rating plate" is not a
+  location term. Not part of the inspector's location checks; candidate defect.
